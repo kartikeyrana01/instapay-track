@@ -92,6 +92,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(UPLOADS_DIR));
 
+// Direct friendly route for Creator Portal
+app.get('/creator', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'creator.html'));
+});
+
 // Helper to format clean display name from email
 function nameFromEmail(email) {
   if (!email) return 'Team Member';
