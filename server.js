@@ -8,14 +8,27 @@ const crypto = require('crypto');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Directories
-const DATA_DIR = path.join(__dirname, 'data');
-const UPLOADS_DIR = path.join(__dirname, 'uploads');
+// Directories (Support both local and serverless like Vercel)
+const IS_VERCEL = !!process.env.VERCEL;
+const DATA_DIR = IS_VERCEL ? path.join('/tmp', 'data') : path.join(__dirname, 'data');
+const UPLOADS_DIR = IS_VERCEL ? path.join('/tmp', 'uploads') : path.join(__dirname, 'uploads');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 
 // Ensure directories exist
-if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+
+  // If running on Vercel, copy initial seed database to /tmp
+  if (IS_VERCEL && !fs.existsSync(DB_FILE)) {
+    const seedDB = path.join(__dirname, 'data', 'db.json');
+    if (fs.existsSync(seedDB)) {
+      fs.copyFileSync(seedDB, DB_FILE);
+    }
+  }
+} catch (e) {
+  console.warn('Directory init warning:', e.message);
+}
 
 function getDB() {
   try {
@@ -804,7 +817,12 @@ app.patch('/api/creator/payment-details', upload.single('qrImage'), (req, res) =
   });
 });
 
-// Start Server
-app.listen(PORT, () => {
-  console.log(`🚀 Insta Payout Manager server is running at http://localhost:${PORT}`);
-});
+// Start Server (If running standalone or on Render/Railway)
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`🚀 Insta Payout Manager server is running at http://localhost:${PORT}`);
+  });
+}
+
+// Export app for Vercel / Serverless deployments
+module.exports = app;
