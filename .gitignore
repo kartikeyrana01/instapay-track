@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 *.log
+
+# Team passwords (hashed) - never commit
+team-logins.json

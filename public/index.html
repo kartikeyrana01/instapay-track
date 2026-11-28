@@ -77,19 +77,22 @@
 
           <!-- User Profile Pill -->
           <div class="border-l border-slate-200 pl-2 sm:pl-3 ml-1 flex items-center gap-2">
-            <button onclick="openLoginModal()" class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition group text-left">
+            <div class="flex items-center gap-2 p-1.5 text-left">
               <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs" id="userAvatar">
                 U
               </div>
               <div class="hidden lg:block text-left leading-tight">
-                <p class="text-xs font-bold text-slate-900 group-hover:text-pink-600 transition" id="userDisplayName">Sign In</p>
+                <p class="text-xs font-bold text-slate-900" id="userDisplayName">...</p>
                 <p class="text-[10px] text-slate-400" id="userRoleBadge">Outreach Team</p>
               </div>
-              <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
-            </button>
-            <!-- Manager ID Settings Button -->
-            <button onclick="openSetManagerModal()" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition text-xs" title="Set Manager Email ID">
+            </div>
+            <!-- Manager ID Settings Button (manager only) -->
+            <button id="setManagerBtn" onclick="openSetManagerModal()" class="hidden p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition text-xs" title="Set Manager Email ID">
               <i class="fa-solid fa-user-shield"></i>
+            </button>
+            <!-- Logout -->
+            <button onclick="logout()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Logout">
+              <i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Logout</span>
             </button>
           </div>
 
@@ -639,55 +642,6 @@
     </div>
   </div>
 
-  <!-- ============================================================== -->
-  <!-- MODAL: LOGIN / SWITCH USER WITH WORK EMAIL -->
-  <!-- ============================================================== -->
-  <div id="loginModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-sm overflow-hidden p-6 space-y-4">
-      <div class="text-center space-y-1">
-        <div class="w-12 h-12 insta-gradient-bg rounded-2xl flex items-center justify-center text-white text-xl mx-auto mb-2 shadow-md">
-          <i class="fa-solid fa-user-lock"></i>
-        </div>
-        <h3 class="text-lg font-bold text-slate-900">Work Email Sign In</h3>
-        <p class="text-xs text-slate-500">Apni company mail id se login karein</p>
-      </div>
-
-      <form onsubmit="handleUserLogin(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Work Email ID *</label>
-          <input 
-            type="email" 
-            id="loginEmail" 
-            required 
-            placeholder="e.g. aman@company.com" 
-            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
-          >
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Your Full Name (Optional)</label>
-          <input 
-            type="text" 
-            id="loginName" 
-            placeholder="e.g. Aman Sharma" 
-            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
-          >
-        </div>
-
-        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-600 space-y-1">
-          <p class="font-bold flex items-center gap-1 text-slate-800">
-            <i class="fa-solid fa-shield-halved text-indigo-600"></i> Role Security:
-          </p>
-          <p>Manager permissions automatically sirf <b>Designated Manager Email</b> ko milti hain. Baaki sab Outreach Team role me login honge.</p>
-        </div>
-
-        <button type="submit" class="w-full py-2.5 text-xs font-bold text-white insta-gradient-bg rounded-xl shadow-md hover:opacity-95 transition mt-2">
-          Sign In
-        </button>
-      </form>
-    </div>
-  </div>
-
   <!-- MODAL: CONFIGURE DESIGNATED MANAGER EMAIL -->
   <div id="setManagerModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-sm overflow-hidden p-6 space-y-4">
@@ -803,11 +757,7 @@
   <!-- JAVASCRIPT LOGIC -->
   <!-- ============================================================== -->
   <script>
-    let currentUser = {
-      email: 'aman@agency.com',
-      name: 'Aman Sharma',
-      role: 'outreach'
-    };
+    let currentUser = { email: '', name: '', role: 'outreach' };
 
     let designatedManagerEmail = 'harsh.gupta@houseofedtech.in';
 
@@ -822,23 +772,34 @@
     let pendingConfirmReelId = null;
     let isDuplicateCreator = false;
 
-    // Load User from LocalStorage or Prompt
+    // Any API call that comes back 401 (logged out / session expired) -> login page
+    const _origFetch = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      const res = await _origFetch(...args);
+      if (res.status === 401) window.location.href = '/login';
+      return res;
+    };
+
+    // Load the logged-in team member from the server session
     document.addEventListener('DOMContentLoaded', async () => {
-      await fetchAppConfig();
-      const savedUser = localStorage.getItem('instapay_user');
-      if (savedUser) {
-        try {
-          currentUser = JSON.parse(savedUser);
-          // Re-evaluate role against current designated manager
-          currentUser.role = (currentUser.email.toLowerCase() === designatedManagerEmail.toLowerCase()) ? 'manager' : 'outreach';
-        } catch (e) {}
-      } else {
-        currentUser.role = (currentUser.email.toLowerCase() === designatedManagerEmail.toLowerCase()) ? 'manager' : 'outreach';
-        localStorage.setItem('instapay_user', JSON.stringify(currentUser));
+      try {
+        const res = await fetch('/api/auth/me');
+        const json = await res.json();
+        if (!json.success) return;
+        currentUser = json.user;
+        if (json.managerEmail) designatedManagerEmail = json.managerEmail.toLowerCase();
+      } catch (e) {
+        console.error('Session check error:', e);
+        return;
       }
       updateUserUI();
       loadAllData();
     });
+
+    async function logout() {
+      try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {}
+      window.location.href = '/login';
+    }
 
     async function fetchAppConfig() {
       try {
@@ -860,44 +821,12 @@
       document.getElementById('userRoleBadge').innerHTML = isManager 
         ? '<span class="text-emerald-700 font-bold">👑 Manager (Finance)</span>' 
         : '<span class="text-slate-500">Outreach Team</span>';
+      document.getElementById('setManagerBtn').classList.toggle('hidden', !isManager);
       document.getElementById('userAvatar').innerText = (currentUser.name || currentUser.email).charAt(0).toUpperCase();
       document.getElementById('fastModalUserTag').innerText = currentUser.name || currentUser.email;
       document.getElementById('activeUserLabel').innerHTML = isManager 
         ? `<b class="text-emerald-700">👑 ${currentUser.name} (Manager)</b>` 
         : `<b>${currentUser.name} (Outreach)</b> • Manager: <span class="font-mono text-slate-600">${designatedManagerEmail}</span>`;
-    }
-
-    // Login modal
-    function openLoginModal() {
-      document.getElementById('loginEmail').value = currentUser.email || '';
-      document.getElementById('loginName').value = currentUser.name || '';
-      document.getElementById('loginModal').classList.remove('hidden');
-    }
-
-    async function handleUserLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('loginEmail').value.trim();
-      const name = document.getElementById('loginName').value.trim();
-
-      try {
-        const res = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, name })
-        });
-        const json = await res.json();
-        if (json.success) {
-          currentUser = json.user;
-          if (json.managerEmail) designatedManagerEmail = json.managerEmail.toLowerCase();
-          localStorage.setItem('instapay_user', JSON.stringify(currentUser));
-          updateUserUI();
-          document.getElementById('loginModal').classList.add('hidden');
-          showToast(`Signed in as ${currentUser.name} (${currentUser.role.toUpperCase()})!`, 'success');
-          loadAllData();
-        }
-      } catch (err) {
-        console.error('Login error:', err);
-      }
     }
 
     // Set Manager Email Modal

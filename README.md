@@ -33,12 +33,36 @@ Ek simple aur complete web application jo Instagram outreach team aur finance/ma
 
 ---
 
+## 🔐 Team Login (Dashboard sirf team ke liye)
+
+Dashboard (`/`) aur saare team APIs ab **login ke bina nahi khulte**. Har team member ka apna password hai.
+Creator Portal (`/creator`) creators ke liye pehle jaisa open hai.
+
+Members manage karne ke liye project folder me ye commands chalayein (password chhupa ke poocha jayega):
+
+```bash
+node manage-users.js add harsh.gupta@houseofedtech.in "Harsh Gupta"   # naya member
+node manage-users.js passwd aman@houseofedtech.in                       # password badlo
+node manage-users.js remove aman@houseofedtech.in                       # member hatao (turant logout)
+node manage-users.js list                                               # sab members
+```
+
+* Passwords sirf hash ke roop me `team-logins.json` me save hote hain. Ye file git me **commit nahi hoti**.
+* Payment tick sirf Manager email wala member kar sakta hai — aur ab woh login se verify hota hai, koi email daal ke manager nahi ban sakta.
+* 8 galat password ke baad us email pe 15 minute ka lock lagta hai.
+
+### Vercel pe
+Vercel pe `team-logins.json` nahi jaati, isliye:
+1. Local pe members add karein, phir `node manage-users.js env` chalayein.
+2. Jo output aaye use Vercel → Project → Settings → Environment Variables me **`TEAM_LOGINS`** naam se daalein.
+3. Ek lamba random **`SESSION_SECRET`** bhi add karein, phir redeploy karein.
+
+---
+
 ## 🏃‍♂️ Kaise Run Karein
-1. Folder me jayein:
-   ```bash
-   cd C:\Users\HP\.gemini\antigravity\scratch\insta-payout-manager
-   ```
-2. Double click karein:
+1. Project folder me jayein (jahan `server.js` hai).
+2. Pehli baar: kam se kam ek member add karein (upar dekhein).
+3. Double click karein:
    `run.bat` (ya command chalayein: `node server.js`)
-3. Browser me open karein:
-   **http://localhost:3000**
+4. Browser me open karein:
+   **http://localhost:3000** → login page aayega.

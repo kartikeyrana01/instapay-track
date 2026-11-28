@@ -4,6 +4,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const auth = require('./auth');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -89,12 +90,22 @@ const upload = multer({
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// LOGIN GATE: dashboard + team APIs need a team login. Creator portal stays open.
+app.use(auth.requireTeamLogin);
+
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(UPLOADS_DIR));
 
 // Direct friendly route for Creator Portal
 app.get('/creator', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'creator.html'));
+});
+
+// Login page (already logged in -> straight to dashboard)
+app.get('/login', (req, res) => {
+  if (req.user) return res.redirect('/');
+  res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
 
 // Helper to format clean display name from email
@@ -106,6 +117,19 @@ function nameFromEmail(email) {
     .split(' ')
     .map(w => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ');
+}
+
+function getManagerEmail(db) {
+  return ((db.config && db.config.managerEmail) || '').trim().toLowerCase();
+}
+
+// The logged-in team member, taken from the session (never from the request body).
+function teamUser(req, db) {
+  const email = req.user.email;
+  const saved = db.users.find(u => (u.email || '').toLowerCase() === email);
+  const name = req.user.name || (saved && saved.name) || nameFromEmail(email);
+  const isManager = email === getManagerEmail(db);
+  return { email, name, role: isManager ? 'manager' : 'outreach', isManager };
 }
 
 // ==========================================
@@ -130,6 +154,14 @@ app.post('/api/config/manager-email', (req, res) => {
 
   const cleanManagerEmail = managerEmail.trim().toLowerCase();
   const db = getDB();
+
+  if (!teamUser(req, db).isManager) {
+    return res.status(403).json({ success: false, message: 'Sirf current Manager hi Manager email badal sakta hai.' });
+  }
+  if (!auth.findLogin(cleanManagerEmail)) {
+    return res.status(400).json({ success: false, message: `${cleanManagerEmail} ka login nahi bana hai. Pehle us member ko add karein.` });
+  }
+
   if (!db.config) db.config = {};
   db.config.managerEmail = cleanManagerEmail;
 
@@ -146,40 +178,57 @@ app.post('/api/config/manager-email', (req, res) => {
   });
 });
 
+// Login with email + personal password
 app.post('/api/auth/login', (req, res) => {
-  const { email, name } = req.body;
-  if (!email || !email.trim()) {
-    return res.status(400).json({ success: false, message: 'Work email is required to login.' });
+  const { email, password } = req.body;
+  const cleanEmail = (email || '').trim().toLowerCase();
+  if (!cleanEmail || !password) {
+    return res.status(400).json({ success: false, message: 'Email aur password dono daalein.' });
   }
 
-  const cleanEmail = email.trim().toLowerCase();
+  const lockKey = `${req.ip}|${cleanEmail}`;
+  if (auth.isLockedOut(lockKey)) {
+    return res.status(429).json({ success: false, message: 'Bahut zyada galat koshish. 15 minute baad try karein.' });
+  }
+
+  if (!auth.getLogins().users.length) {
+    return res.status(503).json({ success: false, message: 'Abhi koi team login set nahi hai. Server pe "node manage-users.js add" chalayein.' });
+  }
+
+  const login = auth.findLogin(cleanEmail);
+  if (!auth.verifyPassword(password, login && login.hash) || !login) {
+    auth.recordFailure(lockKey);
+    return res.status(401).json({ success: false, message: 'Email ya password galat hai.' });
+  }
+  auth.clearFailures(lockKey);
+
   const db = getDB();
-  const designatedManager = (db.config && db.config.managerEmail ? db.config.managerEmail : '').trim().toLowerCase();
-
-  // STRICT SINGLE MANAGER CHECK: Role is manager ONLY if email matches designated manager!
-  const isManager = (cleanEmail === designatedManager);
-  const cleanRole = isManager ? 'manager' : 'outreach';
-  const cleanName = (name && name.trim()) ? name.trim() : (isManager ? 'Manager' : nameFromEmail(cleanEmail));
-
+  const isManager = cleanEmail === getManagerEmail(db);
+  const name = login.name || nameFromEmail(cleanEmail);
   let user = db.users.find(u => u.email.toLowerCase() === cleanEmail);
-
   if (!user) {
-    user = {
-      id: 'usr_' + crypto.randomUUID().slice(0, 6),
-      email: cleanEmail,
-      name: cleanName,
-      role: cleanRole,
-      lastLogin: new Date().toISOString()
-    };
+    user = { id: 'usr_' + crypto.randomUUID().slice(0, 6), email: cleanEmail };
     db.users.push(user);
-  } else {
-    user.name = cleanName;
-    user.role = cleanRole;
-    user.lastLogin = new Date().toISOString();
   }
-
+  user.name = name;
+  user.role = isManager ? 'manager' : 'outreach';
+  user.lastLogin = new Date().toISOString();
   saveDB(db);
-  res.json({ success: true, user, isManager, managerEmail: designatedManager });
+
+  auth.setSessionCookie(req, res, cleanEmail);
+  res.json({ success: true });
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  auth.clearSessionCookie(res);
+  res.json({ success: true });
+});
+
+// Who is logged in (used by the dashboard on load)
+app.get('/api/auth/me', (req, res) => {
+  const db = getDB();
+  const user = teamUser(req, db);
+  res.json({ success: true, user, managerEmail: getManagerEmail(db) });
 });
 
 app.get('/api/users', (req, res) => {
@@ -264,7 +313,7 @@ app.get('/api/creators', (req, res) => {
 // Fast Add Creator: Only Insta Handle + Phone Number!
 app.post('/api/creators', (req, res) => {
   try {
-    const { instaHandle, phone, userEmail, userName } = req.body;
+    const { instaHandle, phone } = req.body;
 
     if (!instaHandle || !instaHandle.trim()) {
       return res.status(400).json({ success: false, message: 'Instagram Handle is required.' });
@@ -287,9 +336,10 @@ app.post('/api/creators', (req, res) => {
       });
     }
 
+    const me = teamUser(req, db);
     const reachedByObj = {
-      email: (userEmail || '').trim().toLowerCase() || 'outreach@team',
-      name: (userName || '').trim() || nameFromEmail(userEmail),
+      email: me.email,
+      name: me.name,
       date: new Date().toISOString()
     };
 
@@ -322,9 +372,8 @@ app.post('/api/creators', (req, res) => {
 // Update who reached out (Claim / Re-assign)
 app.patch('/api/creators/:id/reachout', (req, res) => {
   const { id } = req.params;
-  const { userEmail, userName } = req.body;
-
   const db = getDB();
+  const me = teamUser(req, db);
   const creator = db.creators.find(c => c.id === id);
 
   if (!creator) {
@@ -332,8 +381,8 @@ app.patch('/api/creators/:id/reachout', (req, res) => {
   }
 
   creator.reachedOutBy = {
-    email: (userEmail || '').trim().toLowerCase() || 'team@member',
-    name: (userName || '').trim() || nameFromEmail(userEmail),
+    email: me.email,
+    name: me.name,
     date: new Date().toISOString()
   };
 
@@ -442,8 +491,6 @@ app.post('/api/reels', upload.single('qrImage'), (req, res) => {
       reelUrl,
       amount,
       notes,
-      userEmail,
-      userName,
       upiId
     } = req.body;
 
@@ -466,7 +513,7 @@ app.post('/api/reels', upload.single('qrImage'), (req, res) => {
     }
 
     const creatorReelsCount = db.reels.filter(r => r.creatorId === creatorId).length;
-    const addedByName = (userName && userName.trim()) ? userName.trim() : (creator.reachedOutBy ? creator.reachedOutBy.name : nameFromEmail(userEmail));
+    const addedByName = teamUser(req, db).name;
 
     const newReel = {
       id: 'reel_' + crypto.randomUUID().slice(0, 8),
@@ -506,7 +553,7 @@ app.post('/api/reels', upload.single('qrImage'), (req, res) => {
 // UPDATE VIEWS & REEL DETAILS ANYTIME!
 app.patch('/api/reels/:id/views', (req, res) => {
   const { id } = req.params;
-  const { viewsCount, amount, reelUrl, notes, userName, userEmail } = req.body;
+  const { viewsCount, amount, reelUrl, notes } = req.body;
 
   const db = getDB();
   const reel = db.reels.find(r => r.id === id);
@@ -515,7 +562,7 @@ app.patch('/api/reels/:id/views', (req, res) => {
     return res.status(404).json({ success: false, message: 'Reel not found.' });
   }
 
-  const updatedByName = (userName && userName.trim()) ? userName.trim() : nameFromEmail(userEmail);
+  const updatedByName = teamUser(req, db).name;
 
   if (viewsCount !== undefined) {
     reel.viewsCount = parseInt(viewsCount, 10) || 0;
@@ -547,14 +594,14 @@ app.patch('/api/reels/:id/views', (req, res) => {
 // Update Payment Status (Strict Manager Only Permission)
 app.patch('/api/reels/:id/status', (req, res) => {
   const { id } = req.params;
-  const { status, transactionRef, paidBy, userEmail } = req.body;
+  const { status, transactionRef } = req.body;
 
   const db = getDB();
-  const designatedManager = (db.config && db.config.managerEmail ? db.config.managerEmail : '').trim().toLowerCase();
-  const requesterEmail = (userEmail || '').trim().toLowerCase();
+  const designatedManager = getManagerEmail(db);
+  const me = teamUser(req, db);
 
-  // Strict Single Manager Permission Check
-  if (designatedManager && requesterEmail !== designatedManager) {
+  // Strict Single Manager Permission Check (identity comes from the login session)
+  if (!me.isManager) {
     return res.status(403).json({
       success: false,
       message: `Permission Denied: Sirf designated Manager (${designatedManager}) hi payment verify karke tick kar sakta hai!`
@@ -570,7 +617,7 @@ app.patch('/api/reels/:id/status', (req, res) => {
   if (status === 'paid') {
     reel.status = 'paid';
     reel.paidAt = new Date().toISOString();
-    reel.paidBy = paidBy || `Manager (${designatedManager})`;
+    reel.paidBy = `${me.name} (Manager)`;
     reel.transactionRef = transactionRef ? transactionRef.trim() : '';
   } else {
     reel.status = 'pending';
@@ -824,6 +871,9 @@ app.patch('/api/creator/payment-details', upload.single('qrImage'), (req, res) =
 if (!process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`🚀 Insta Payout Manager server is running at http://localhost:${PORT}`);
+    if (!auth.getLogins().users.length) {
+      console.log('⚠️  Koi team login nahi hai. Pehle chalayein: node manage-users.js add <email> "<Name>"');
+    }
   });
 }
 
