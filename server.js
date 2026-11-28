@@ -440,7 +440,6 @@ app.post('/api/reels', upload.single('qrImage'), (req, res) => {
     const {
       creatorId,
       reelUrl,
-      viewsCount,
       amount,
       notes,
       userEmail,
@@ -459,7 +458,6 @@ app.post('/api/reels', upload.single('qrImage'), (req, res) => {
       return res.status(404).json({ success: false, message: 'Creator not found in directory.' });
     }
 
-    const parsedViews = parseInt(viewsCount, 10) || 0;
     const finalAmount = parseFloat(amount) > 0 ? parseFloat(amount) : (creator.fixedRatePerReel || 0);
 
     let qrUrl = null;
@@ -476,9 +474,9 @@ app.post('/api/reels', upload.single('qrImage'), (req, res) => {
       instaHandle: creator.instaHandle,
       reelNumber: creatorReelsCount + 1,
       reelUrl: reelUrl ? reelUrl.trim() : '',
-      viewsCount: parsedViews,
-      viewsLastUpdatedAt: new Date().toISOString(),
-      viewsUpdatedBy: addedByName,
+      viewsCount: 0, // Views creator baad me khud update karega
+      viewsLastUpdatedAt: null,
+      viewsUpdatedBy: null,
       amount: finalAmount,
       upiId: (upiId && upiId.trim()) ? upiId.trim() : (creator.upiId || ''),
       qrCodeUrl: qrUrl || creator.qrCodeUrl || null,
@@ -751,7 +749,7 @@ app.patch('/api/creator/reels/:id/views', (req, res) => {
 
 // Creator submits a new reel directly from their dashboard
 app.post('/api/creator/reels', upload.single('qrImage'), (req, res) => {
-  const { handle, reelUrl, viewsCount, notes, upiId } = req.body;
+  const { handle, reelUrl, notes, upiId } = req.body;
   const cleanHandle = (handle || '').trim().replace(/^@+/, '').toLowerCase();
 
   const db = getDB();
@@ -773,9 +771,9 @@ app.post('/api/creator/reels', upload.single('qrImage'), (req, res) => {
     instaHandle: creator.instaHandle,
     reelNumber: creatorReelsCount + 1,
     reelUrl: reelUrl ? reelUrl.trim() : '',
-    viewsCount: parseInt(viewsCount, 10) || 0,
-    viewsLastUpdatedAt: new Date().toISOString(),
-    viewsUpdatedBy: `Creator (@${cleanHandle})`,
+    viewsCount: 0, // Views creator baad me khud update karega
+    viewsLastUpdatedAt: null,
+    viewsUpdatedBy: null,
     amount: creator.fixedRatePerReel || 0,
     upiId: (upiId && upiId.trim()) ? upiId.trim() : (creator.upiId || ''),
     qrCodeUrl: qrUrl || creator.qrCodeUrl || null,

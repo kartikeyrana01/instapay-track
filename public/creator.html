@@ -250,18 +250,6 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Current Views on Reel *</label>
-          <input 
-            type="number" 
-            id="inputNewReelViews" 
-            required 
-            min="0"
-            placeholder="e.g. 25000" 
-            class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-pink-500 outline-none"
-          >
-        </div>
-
-        <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Reel Title / Notes</label>
           <input 
             type="text" 
@@ -495,7 +483,6 @@
     async function handleSubmitNewReel(e) {
       e.preventDefault();
       const reelUrl = document.getElementById('inputNewReelUrl').value;
-      const views = document.getElementById('inputNewReelViews').value;
       const notes = document.getElementById('inputNewReelNotes').value;
       const saveBtn = document.getElementById('saveNewReelBtn');
 
@@ -509,7 +496,6 @@
           body: JSON.stringify({
             handle: activeHandle,
             reelUrl,
-            viewsCount: views,
             notes
           })
         });
@@ -518,7 +504,6 @@
           showToast('✅ New reel submitted! Status: PENDING for Manager review.');
           closeSubmitReelModal();
           document.getElementById('inputNewReelUrl').value = '';
-          document.getElementById('inputNewReelViews').value = '';
           document.getElementById('inputNewReelNotes').value = '';
           loadCreatorDashboard(activeHandle);
         } else {
