@@ -21,7 +21,7 @@
         <i class="fa-solid fa-user-lock"></i>
       </div>
       <h1 class="text-lg font-bold text-slate-900">InstaPay Track — Team Login</h1>
-      <p class="text-xs text-slate-500">Dashboard sirf team members ke liye hai. Apni email aur password se login karein.</p>
+      <p class="text-xs text-slate-500">The dashboard is for team members only. Log in with your email and password.</p>
     </div>
 
     <form id="loginForm" class="space-y-3">
@@ -51,8 +51,8 @@
     </form>
 
     <p class="text-[11px] text-slate-400 text-center">
-      Password bhool gaye? Apne manager se reset karwayein.<br>
-      Creator ho? <a href="/creator" class="text-pink-600 font-semibold hover:underline">Creator Portal yahan hai</a>
+      Forgot your password? Ask your manager to reset it.<br>
+      Are you a creator? <a href="/creator" class="text-pink-600 font-semibold hover:underline">Go to the Creator Portal</a>
     </p>
   </div>
 
@@ -85,12 +85,12 @@
           window.location.href = '/';
           return;
         }
-        errorMsg.innerText = json.message || 'Login nahi ho paya.';
+        errorMsg.innerText = json.message || 'Login failed.';
         errorMsg.classList.remove('hidden');
         passInput.value = '';
         passInput.focus();
       } catch (err) {
-        errorMsg.innerText = 'Server se connect nahi ho paya. Dobara try karein.';
+        errorMsg.innerText = 'Could not reach the server. Please try again.';
         errorMsg.classList.remove('hidden');
       }
       submitBtn.disabled = false;

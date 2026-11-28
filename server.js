@@ -156,10 +156,10 @@ app.post('/api/config/manager-email', (req, res) => {
   const db = getDB();
 
   if (!teamUser(req, db).isManager) {
-    return res.status(403).json({ success: false, message: 'Sirf current Manager hi Manager email badal sakta hai.' });
+    return res.status(403).json({ success: false, message: 'Only the current Manager can change the Manager email.' });
   }
   if (!auth.findLogin(cleanManagerEmail)) {
-    return res.status(400).json({ success: false, message: `${cleanManagerEmail} ka login nahi bana hai. Pehle us member ko add karein.` });
+    return res.status(400).json({ success: false, message: `${cleanManagerEmail} has no login yet. Add that member first.` });
   }
 
   if (!db.config) db.config = {};
@@ -183,22 +183,22 @@ app.post('/api/auth/login', (req, res) => {
   const { email, password } = req.body;
   const cleanEmail = (email || '').trim().toLowerCase();
   if (!cleanEmail || !password) {
-    return res.status(400).json({ success: false, message: 'Email aur password dono daalein.' });
+    return res.status(400).json({ success: false, message: 'Please enter both email and password.' });
   }
 
   const lockKey = `${req.ip}|${cleanEmail}`;
   if (auth.isLockedOut(lockKey)) {
-    return res.status(429).json({ success: false, message: 'Bahut zyada galat koshish. 15 minute baad try karein.' });
+    return res.status(429).json({ success: false, message: 'Too many failed attempts. Try again in 15 minutes.' });
   }
 
   if (!auth.getLogins().users.length) {
-    return res.status(503).json({ success: false, message: 'Abhi koi team login set nahi hai. Server pe "node manage-users.js add" chalayein.' });
+    return res.status(503).json({ success: false, message: 'No team logins are set up yet. Run "node manage-users.js add" on the server.' });
   }
 
   const login = auth.findLogin(cleanEmail);
   if (!auth.verifyPassword(password, login && login.hash) || !login) {
     auth.recordFailure(lockKey);
-    return res.status(401).json({ success: false, message: 'Email ya password galat hai.' });
+    return res.status(401).json({ success: false, message: 'Incorrect email or password.' });
   }
   auth.clearFailures(lockKey);
 
@@ -332,7 +332,7 @@ app.post('/api/creators', (req, res) => {
       const reachedPerson = existing.reachedOutBy ? `${existing.reachedOutBy.name} (${existing.reachedOutBy.email})` : 'someone in team';
       return res.status(400).json({
         success: false,
-        message: `Creator @${cleanHandle} already sheet me add hai! Reached out by: ${reachedPerson}. Duplicate add nahi kar sakte.`
+        message: `Creator @${cleanHandle} is already in the sheet! Reached out by: ${reachedPerson}. Duplicates are not allowed.`
       });
     }
 
@@ -521,7 +521,7 @@ app.post('/api/reels', upload.single('qrImage'), (req, res) => {
       instaHandle: creator.instaHandle,
       reelNumber: creatorReelsCount + 1,
       reelUrl: reelUrl ? reelUrl.trim() : '',
-      viewsCount: 0, // Views creator baad me khud update karega
+      viewsCount: 0, // The creator adds views later
       viewsLastUpdatedAt: null,
       viewsUpdatedBy: null,
       amount: finalAmount,
@@ -604,7 +604,7 @@ app.patch('/api/reels/:id/status', (req, res) => {
   if (!me.isManager) {
     return res.status(403).json({
       success: false,
-      message: `Permission Denied: Sirf designated Manager (${designatedManager}) hi payment verify karke tick kar sakta hai!`
+      message: `Permission denied: only the designated Manager (${designatedManager}) can verify and mark payments as paid.`
     });
   }
 
@@ -733,7 +733,7 @@ app.get('/api/creator/portal', (req, res) => {
   if (!creator) {
     return res.status(404).json({
       success: false,
-      message: `Creator '@${query}' outreach sheet me nahi mila. Kripya company outreach team se connect karein.`
+      message: `Creator '@${query}' was not found in the outreach sheet. Please contact the outreach team.`
     });
   }
 
@@ -818,7 +818,7 @@ app.post('/api/creator/reels', upload.single('qrImage'), (req, res) => {
     instaHandle: creator.instaHandle,
     reelNumber: creatorReelsCount + 1,
     reelUrl: reelUrl ? reelUrl.trim() : '',
-    viewsCount: 0, // Views creator baad me khud update karega
+    viewsCount: 0, // The creator adds views later
     viewsLastUpdatedAt: null,
     viewsUpdatedBy: null,
     amount: creator.fixedRatePerReel || 0,
@@ -872,7 +872,7 @@ if (!process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`🚀 Insta Payout Manager server is running at http://localhost:${PORT}`);
     if (!auth.getLogins().users.length) {
-      console.log('⚠️  Koi team login nahi hai. Pehle chalayein: node manage-users.js add <email> "<Name>"');
+      console.log('⚠️  No team logins yet. First run: node manage-users.js add <email> "<Name>"');
     }
   });
 }

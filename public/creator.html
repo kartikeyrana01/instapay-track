@@ -55,7 +55,7 @@
       </div>
       <div>
         <h2 class="text-xl font-black text-slate-900">Welcome to Creator Portal</h2>
-        <p class="text-xs text-slate-500 mt-1">Apna Instagram Handle enter karein taaki aap apni reels ke views roj update kar sakein aur payout status track kar sakein.</p>
+        <p class="text-xs text-slate-500 mt-1">Enter your Instagram handle to update your reel views daily and track your payout status.</p>
       </div>
 
       <form onsubmit="handleCreatorLogin(event)" class="space-y-3">
@@ -153,7 +153,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-4">
           <div>
             <h3 class="text-base font-bold text-slate-900">My Reels & Daily Views</h3>
-            <p class="text-xs text-slate-500">Roj aakar apni reel ke views update karein taaki accurate payment process ho sake</p>
+            <p class="text-xs text-slate-500">Update your reel views daily so payments are processed accurately</p>
           </div>
           <span class="text-xs text-slate-500 flex items-center gap-1 font-semibold">
             <i class="fa-solid fa-chart-line text-pink-600"></i> Daily Tracker
@@ -168,7 +168,7 @@
         <!-- Empty State -->
         <div id="noReelsBox" class="hidden py-12 text-center text-slate-400">
           <i class="fa-solid fa-video text-3xl mb-2 text-pink-400"></i>
-          <p class="text-sm font-semibold">Abhi koi reel upload nahi hui hai.</p>
+          <p class="text-sm font-semibold">No reels uploaded yet.</p>
           <button onclick="openSubmitReelModal()" class="mt-3 px-4 py-1.5 text-xs font-bold text-white insta-gradient-bg rounded-lg">
             + Submit Your First Reel
           </button>
@@ -195,7 +195,7 @@
         <input type="hidden" id="updateReelId">
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Aaj Reel me kitne views ho gaye? *</label>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">How many views does the reel have today? *</label>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-500 font-bold text-sm"><i class="fa-solid fa-eye"></i></span>
             <input 
@@ -207,7 +207,7 @@
               class="w-full pl-9 pr-3 py-2.5 text-base font-black text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-pink-500 outline-none"
             >
           </div>
-          <p class="text-[10px] text-slate-400 mt-1">Instagram Insights se live views dekh kar enter karein.</p>
+          <p class="text-[10px] text-slate-400 mt-1">Check the live views in Instagram Insights and enter them here.</p>
         </div>
 
         <div class="flex gap-2 pt-2">
@@ -261,7 +261,7 @@
 
         <div class="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs flex items-center gap-2">
           <i class="fa-solid fa-clock text-amber-600 text-sm"></i>
-          <span>Reel submit hone par status <b>PENDING</b> rahega. Manager verify karke QR se payment clear karega.</span>
+          <span>After you submit, the reel stays <b>PENDING</b>. The manager will verify it and pay via QR.</span>
         </div>
 
         <div class="flex gap-2 pt-2">

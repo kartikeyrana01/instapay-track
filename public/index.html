@@ -325,7 +325,7 @@
           </div>
           <div>
             <h3 class="text-base font-bold text-slate-900">New Outreach Entry</h3>
-            <p class="text-xs text-slate-500">Sirf Instagram Handle aur Mobile Number daalein</p>
+            <p class="text-xs text-slate-500">Just enter the Instagram handle and mobile number</p>
           </div>
         </div>
         <button onclick="closeFastCreatorModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition">
@@ -355,7 +355,7 @@
             <i class="fa-solid fa-triangle-exclamation text-rose-500 text-base mt-0.5 shrink-0"></i>
             <div>
               <p class="font-bold">Creator Already Exists in Sheet!</p>
-              <p id="fastDuplicateText" class="text-[11px] mt-0.5 text-rose-600">Yeh creator already add ho chuka hai.</p>
+              <p id="fastDuplicateText" class="text-[11px] mt-0.5 text-rose-600">This creator has already been added.</p>
             </div>
           </div>
         </div>
@@ -379,7 +379,7 @@
         <div class="p-3 bg-pink-50/70 border border-pink-100 rounded-xl text-xs text-pink-800 flex items-center gap-2">
           <i class="fa-solid fa-user-check text-pink-600 text-sm shrink-0"></i>
           <div>
-            Ye creator automatically aapke naam (<b id="fastModalUserTag">Aman</b>) ke aage list ho jaega.
+            This creator will be listed under your name (<b id="fastModalUserTag">Aman</b>) automatically.
           </div>
         </div>
 
@@ -436,7 +436,7 @@
               class="w-full pl-8 pr-3 py-2 text-sm font-bold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
             >
           </div>
-          <p class="text-[10px] text-slate-400 mt-1">Jab bhi reel ke views badhein, yahan aakar update kar dein.</p>
+          <p class="text-[10px] text-slate-400 mt-1">Update this whenever the reel gets more views.</p>
         </div>
 
         <!-- Payable Amount -->
@@ -497,11 +497,11 @@
 
         <div>
           <span class="text-xs text-pink-600 font-bold" id="dealCreatorHandle">@handle</span>
-          <p class="text-[11px] text-slate-500">Jab creator se baat finalize ho jaye, yahan deal terms aur UPI save kar dein.</p>
+          <p class="text-[11px] text-slate-500">Once the deal with the creator is final, save the deal terms and UPI here.</p>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Kitni Payment me Baat Fix hui (₹/Reel) *</label>
+          <label class="block text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Agreed Payment (₹/Reel) *</label>
           <div class="relative">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-700 font-bold text-sm">₹</span>
             <input 
@@ -570,7 +570,7 @@
           </div>
           <div>
             <h3 class="text-base font-bold text-slate-900">Add New Reel for Creator</h3>
-            <p class="text-xs text-slate-500">Reel link & amount. Views creator baad me khud update karega.</p>
+            <p class="text-xs text-slate-500">Reel link & amount. The creator will add views later.</p>
           </div>
         </div>
         <button onclick="closeReelModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition">
@@ -630,7 +630,7 @@
 
         <div class="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs flex items-center gap-2">
           <i class="fa-solid fa-clock text-amber-600 text-sm"></i>
-          <span>Nayi reel automatically <b>PENDING</b> status me list hogi jab tak manager pay nahi kar deta.</span>
+          <span>A new reel stays in <b>PENDING</b> status until the manager pays it.</span>
         </div>
 
         <div class="pt-2 flex justify-end gap-3">
@@ -650,7 +650,7 @@
           <i class="fa-solid fa-user-shield"></i>
         </div>
         <h3 class="text-base font-bold text-slate-900">Designated Manager Email</h3>
-        <p class="text-xs text-slate-500">Sirf is specific mail id ko payment tick karne ki permission hogi</p>
+        <p class="text-xs text-slate-500">Only this email will be allowed to mark payments as done</p>
       </div>
 
       <form onsubmit="handleSetManagerEmail(event)" class="space-y-3">
@@ -1124,7 +1124,7 @@
                 ` : `
                   <button 
                     onclick="alertNotManager()" 
-                    title="Payment verification locked: Sirf Manager pay tick kar sakta hai"
+                    title="Payment verification locked: only the Manager can mark payments as paid"
                     class="w-8 h-8 rounded-xl flex items-center justify-center border ${
                       isPaid 
                       ? 'bg-emerald-100 border-emerald-300 text-emerald-700 cursor-default' 
@@ -1257,9 +1257,9 @@
         isDuplicateCreator = true;
         warningBox.classList.remove('hidden');
         const reachedBy = match.reachedOutBy ? match.reachedOutBy.name : 'team member';
-        warningText.innerHTML = `Yeh creator <b>@${match.instaHandle}</b> already sheet me add ho chuka hai!<br>
+        warningText.innerHTML = `Creator <b>@${match.instaHandle}</b> is already in the sheet!<br>
           <span class="inline-block mt-0.5">• Reached Out By: <b>${reachedBy}</b></span><br>
-          Duplicate add nahi kar sakte. Aap is creator ke liye seedha "+ Add Reel" kar sakte hain.`;
+          Duplicates are not allowed. You can use "+ Add Reel" for this creator directly.`;
         
         inputEl.classList.add('border-rose-500');
         submitBtn.disabled = true;
@@ -1443,7 +1443,7 @@
         });
         const json = await res.json();
         if (json.success) {
-          showToast('✅ Nayi Reel add ho gayi! Status: PENDING for Manager.', 'success');
+          showToast('✅ New reel added! Status: PENDING for Manager.', 'success');
           closeReelModal();
           switchView('reels');
           loadAllData();
@@ -1485,7 +1485,7 @@
         payBtn.disabled = true;
       } else if (!isManager) {
         payBtn.className = 'w-full py-2.5 px-4 text-xs font-bold text-slate-500 bg-slate-100 rounded-xl cursor-not-allowed flex items-center justify-center gap-2 border border-slate-200';
-        payBtn.innerHTML = '<i class="fa-solid fa-lock text-slate-400"></i> Locked (Sirf Manager Pay Mark Kar Sakta Hai)';
+        payBtn.innerHTML = '<i class="fa-solid fa-lock text-slate-400"></i> Locked (Only the Manager can mark as paid)';
         payBtn.disabled = true;
       } else {
         payBtn.className = 'w-full py-2.5 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition flex items-center justify-center gap-2';
@@ -1550,7 +1550,7 @@
     }
 
     function alertNotManager() {
-      alert(`🔒 Access Restricted:\nSirf designated Manager (${designatedManagerEmail}) hi payment verify karke tick kar sakta hai!\n\nAapki current role "Outreach Team" hai.`);
+      alert(`🔒 Access Restricted:\nOnly the designated Manager (${designatedManagerEmail}) can verify and mark payments as paid.\n\nYour current role is "Outreach Team".`);
     }
 
     function toggleReelPaymentStatus(id, currentStatus, handle) {
