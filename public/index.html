@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstaPay Track | Creator Outreach & Multi-Reel Payout Manager</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    .insta-gradient-bg {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    }
+    .insta-gradient-text {
+      background: linear-gradient(45deg, #f09433 0%, #dc2743 50%, #bc1888 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- TOP HEADER WITH USER PROFILE -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        
+        <!-- Brand & Logo -->
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl insta-gradient-bg flex items-center justify-center text-white shadow-md shadow-pink-500/20">
+            <i class="fa-brands fa-instagram text-2xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-xl font-extrabold tracking-tight insta-gradient-text">InstaPay Track</span>
+              <span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span> Multi-Reel System
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">Outreach Assignment, Live Views & Instant QR Payouts</p>
+          </div>
+        </div>
+
+        <!-- Right Side: User Profile & Actions -->
+        <div class="flex items-center space-x-2 sm:space-x-3">
+          <!-- Refresh -->
+          <button onclick="loadAllData()" class="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" title="Refresh Data">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </button>
+
+          <!-- Export CSV -->
+          <a href="/api/export/csv" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-xs transition">
+            <i class="fa-solid fa-file-csv text-emerald-600"></i> Export CSV
+          </a>
+
+          <!-- Creator Portal Link -->
+          <a href="/creator.html" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition" title="Open Creator Daily Views Dashboard">
+            <i class="fa-solid fa-mobile-screen"></i> Creator Portal
+          </a>
+
+          <!-- Quick Add Outreach Creator (Just Insta ID + Phone) -->
+          <button onclick="openFastCreatorModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 bg-pink-50 hover:bg-pink-100 text-pink-700 rounded-lg border border-pink-200 transition">
+            <i class="fa-solid fa-user-plus"></i> New Outreach Entry
+          </button>
+
+          <!-- Add Reel Button -->
+          <button onclick="openReelModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white insta-gradient-bg rounded-lg shadow-sm hover:opacity-95 transition shadow-pink-500/20">
+            <i class="fa-solid fa-video"></i> + Add Reel
+          </button>
+
+          <!-- User Profile Pill -->
+          <div class="border-l border-slate-200 pl-2 sm:pl-3 ml-1 flex items-center gap-2">
+            <button onclick="openLoginModal()" class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition group text-left">
+              <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs" id="userAvatar">
+                U
+              </div>
+              <div class="hidden lg:block text-left leading-tight">
+                <p class="text-xs font-bold text-slate-900 group-hover:text-pink-600 transition" id="userDisplayName">Sign In</p>
+                <p class="text-[10px] text-slate-400" id="userRoleBadge">Outreach Team</p>
+              </div>
+              <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+            </button>
+            <!-- Manager ID Settings Button -->
+            <button onclick="openSetManagerModal()" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition text-xs" title="Set Manager Email ID">
+              <i class="fa-solid fa-user-shield"></i>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- METRICS SUMMARY CARDS -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      
+      <!-- Pending Reels Payout -->
+      <div class="bg-white p-5 rounded-2xl border border-amber-200/80 shadow-xs relative overflow-hidden group hover:shadow-md transition">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Pending Reels Payout</p>
+            <h3 class="text-2xl font-black text-slate-900 mt-1" id="statPendingAmount">₹ 0</h3>
+            <p class="text-xs text-amber-600 mt-1 font-medium flex items-center gap-1">
+              <i class="fa-solid fa-hourglass-half"></i> <span id="statPendingCount">0</span> reels awaiting manager tick
+            </p>
+          </div>
+          <span class="p-3 bg-amber-100/80 text-amber-600 rounded-xl">
+            <i class="fa-solid fa-clock-rotate-left text-xl"></i>
+          </span>
+        </div>
+      </div>
+
+      <!-- Paid Out Amount -->
+      <div class="bg-white p-5 rounded-2xl border border-emerald-200/80 shadow-xs relative overflow-hidden group hover:shadow-md transition">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Total Paid Out</p>
+            <h3 class="text-2xl font-black text-slate-900 mt-1" id="statPaidAmount">₹ 0</h3>
+            <p class="text-xs text-emerald-600 mt-1 font-medium flex items-center gap-1">
+              <i class="fa-solid fa-circle-check"></i> <span id="statPaidCount">0</span> reels verified & paid
+            </p>
+          </div>
+          <span class="p-3 bg-emerald-100/80 text-emerald-600 rounded-xl">
+            <i class="fa-solid fa-check-double text-xl"></i>
+          </span>
+        </div>
+      </div>
+
+      <!-- Total Creators in Sheet -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden group hover:shadow-md transition">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Outreach Creators Pool</p>
+            <h3 class="text-2xl font-black text-slate-900 mt-1" id="statCreatorsCount">0</h3>
+            <p class="text-xs text-slate-500 mt-1">Total creators reached</p>
+          </div>
+          <span class="p-3 bg-slate-100 text-slate-600 rounded-xl">
+            <i class="fa-solid fa-users text-xl"></i>
+          </span>
+        </div>
+      </div>
+
+      <!-- Total Reels Tracked -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden group hover:shadow-md transition">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Reels Tracked</p>
+            <h3 class="text-2xl font-black text-slate-900 mt-1" id="statReelsCount">0</h3>
+            <p class="text-xs text-slate-500 mt-1">With live updateable views</p>
+          </div>
+          <span class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+            <i class="fa-solid fa-film text-xl"></i>
+          </span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- WORKBENCH TABS -->
+    <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 border-b border-slate-200 pb-2">
+      <div class="inline-flex p-1 bg-slate-200/80 rounded-xl self-start">
+        <button onclick="switchView('reels')" id="viewTabReels" class="px-5 py-2 text-xs font-bold rounded-lg transition text-slate-900 bg-white shadow-xs flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-pink-600"></i> Reels Payouts (Manager View)
+          <span id="badgePendingReelsCount" class="ml-1 px-1.5 py-0.2 bg-amber-500 text-white rounded-full text-[10px]">0</span>
+        </button>
+        <button onclick="switchView('creators')" id="viewTabCreators" class="px-5 py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-address-book text-indigo-600"></i> Creators Sheet & Reachout Team
+          <span id="badgeCreatorsCount" class="ml-1 px-1.5 py-0.2 bg-slate-500 text-white rounded-full text-[10px]">0</span>
+        </button>
+      </div>
+
+      <div class="text-xs text-slate-500 self-center">
+        Logged in as: <span id="activeUserLabel" class="font-bold text-slate-800">Team</span>
+      </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 1: REELS LIST WITH LIVE VIEWS UPDATE & MANAGER TICK -->
+    <!-- ============================================================== -->
+    <section id="reelsViewSection" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      
+      <!-- Toolbar -->
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center bg-slate-50/50">
+        <div class="inline-flex p-1 bg-slate-200/70 rounded-xl self-start">
+          <button onclick="setReelFilter('pending')" id="tabReelPending" class="px-4 py-1.5 text-xs font-bold rounded-lg transition text-slate-900 bg-white shadow-xs">
+            Pending <span id="subBadgePending" class="ml-1 px-1.5 py-0.2 bg-amber-500 text-white rounded-full text-[10px]">0</span>
+          </button>
+          <button onclick="setReelFilter('paid')" id="tabReelPaid" class="px-4 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:text-slate-900">
+            Paid Done <span id="subBadgePaid" class="ml-1 px-1.5 py-0.2 bg-emerald-500 text-white rounded-full text-[10px]">0</span>
+          </button>
+          <button onclick="setReelFilter('all')" id="tabReelAll" class="px-4 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:text-slate-900">
+            All Reels
+          </button>
+        </div>
+
+        <div class="relative w-full md:w-80">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input 
+            type="text" 
+            id="reelSearchInput" 
+            oninput="handleReelSearch(this.value)" 
+            placeholder="Search Creator ID, Team Member, Notes..." 
+            class="w-full pl-9 pr-4 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition"
+          >
+        </div>
+      </div>
+
+      <!-- Reels Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="py-3 px-4">Status & Manager Tick</th>
+              <th class="py-3 px-4">Creator & Reached Out By</th>
+              <th class="py-3 px-4">Views (Update Anytime)</th>
+              <th class="py-3 px-4">Reel Link</th>
+              <th class="py-3 px-4">Payout Amount</th>
+              <th class="py-3 px-4">Scan QR / UPI</th>
+              <th class="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="reelsTableBody" class="divide-y divide-slate-100 text-sm">
+            <tr>
+              <td colspan="7" class="py-12 text-center text-slate-400">
+                <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 text-pink-500"></i>
+                <p>Loading reels...</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="reelsEmptyState" class="hidden py-16 px-4 text-center">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-video text-2xl"></i>
+        </div>
+        <h4 class="text-base font-bold text-slate-700">No Reels Found</h4>
+        <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1">There are no reel records matching your current filter.</p>
+        <button onclick="openReelModal()" class="mt-4 px-4 py-2 text-xs font-semibold text-white insta-gradient-bg rounded-lg shadow-sm">
+          + Add New Reel
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 2: CREATORS SHEET & REACHOUT ASSIGNMENTS -->
+    <!-- ============================================================== -->
+    <section id="creatorsViewSection" class="hidden space-y-4">
+      
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Creators Outreach Sheet</h3>
+          <p class="text-xs text-slate-500">Insta Handle + Mobile number entry, team member reachout assignment & deals</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="relative w-full sm:w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input 
+              type="text" 
+              id="creatorSearchInput" 
+              oninput="handleCreatorSearch(this.value)" 
+              placeholder="Search handle, phone, staff..." 
+              class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500"
+            >
+          </div>
+          <button onclick="openFastCreatorModal()" class="px-3.5 py-1.5 text-xs font-bold text-white insta-gradient-bg rounded-xl shadow-xs shrink-0">
+            + New Outreach Entry
+          </button>
+        </div>
+      </div>
+
+      <!-- Creators Table / Grid -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Creator Instagram</th>
+                <th class="py-3 px-4">Mobile / Contact</th>
+                <th class="py-3 px-4">Reached Out By (Team)</th>
+                <th class="py-3 px-4">Deal Rate (₹/Reel)</th>
+                <th class="py-3 px-4">Reels Metric</th>
+                <th class="py-3 px-4">Payment QR / UPI</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="creatorsTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: FAST OUTREACH ENTRY (JUST INSTA HANDLE + MOBILE NUMBER) -->
+  <!-- ============================================================== -->
+  <div id="fastCreatorModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      
+      <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg insta-gradient-bg flex items-center justify-center text-white text-sm">
+            <i class="fa-solid fa-user-plus"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">New Outreach Entry</h3>
+            <p class="text-xs text-slate-500">Sirf Instagram Handle aur Mobile Number daalein</p>
+          </div>
+        </div>
+        <button onclick="closeFastCreatorModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="fastCreatorForm" onsubmit="submitFastCreator(event)" class="p-6 space-y-4">
+        
+        <!-- Instagram Handle -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Creator Instagram Handle *</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-500 font-bold text-sm">@</span>
+            <input 
+              type="text" 
+              name="instaHandle" 
+              id="inputFastHandle" 
+              required 
+              oninput="checkDuplicateCreator(this.value)"
+              placeholder="e.g. rohit_vlogs" 
+              class="w-full pl-8 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none transition"
+            >
+          </div>
+          <!-- Duplicate Warning -->
+          <div id="fastDuplicateWarning" class="hidden mt-2 p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-start gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-rose-500 text-base mt-0.5 shrink-0"></i>
+            <div>
+              <p class="font-bold">Creator Already Exists in Sheet!</p>
+              <p id="fastDuplicateText" class="text-[11px] mt-0.5 text-rose-600">Yeh creator already add ho chuka hai.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Number / WhatsApp -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Mobile Number / WhatsApp *</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"><i class="fa-solid fa-phone"></i></span>
+            <input 
+              type="tel" 
+              name="phone" 
+              required
+              placeholder="e.g. +91 98765 43210" 
+              class="w-full pl-8 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
+            >
+          </div>
+        </div>
+
+        <!-- Auto-assignment info -->
+        <div class="p-3 bg-pink-50/70 border border-pink-100 rounded-xl text-xs text-pink-800 flex items-center gap-2">
+          <i class="fa-solid fa-user-check text-pink-600 text-sm shrink-0"></i>
+          <div>
+            Ye creator automatically aapke naam (<b id="fastModalUserTag">Aman</b>) ke aage list ho jaega.
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="closeFastCreatorModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
+            Cancel
+          </button>
+          <button type="submit" id="submitFastBtn" class="px-5 py-2 text-xs font-bold text-white insta-gradient-bg rounded-xl shadow-md hover:opacity-95 transition">
+            Add to Outreach Sheet
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: UPDATE REEL VIEWS (EDIT VIEWS ANYTIME) -->
+  <!-- ============================================================== -->
+  <div id="updateViewsModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-sm overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      
+      <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg insta-gradient-bg flex items-center justify-center text-white text-xs">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900">Update Reel Views & Info</h3>
+        </div>
+        <button onclick="closeUpdateViewsModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="updateViewsForm" onsubmit="submitUpdateViews(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="editReelId">
+
+        <div>
+          <span class="text-xs text-slate-500 font-semibold" id="editReelCreatorTag">@creator</span>
+          <p class="text-sm font-black text-slate-900" id="editReelNumberTag">Reel #1</p>
+        </div>
+
+        <!-- Reel Views Count -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Reel Views Count *</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-indigo-500 font-bold text-sm"><i class="fa-solid fa-eye"></i></span>
+            <input 
+              type="number" 
+              id="editReelViews" 
+              required 
+              min="0"
+              placeholder="e.g. 85000" 
+              class="w-full pl-8 pr-3 py-2 text-sm font-bold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
+            >
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1">Jab bhi reel ke views badhein, yahan aakar update kar dein.</p>
+        </div>
+
+        <!-- Payable Amount -->
+        <div>
+          <label class="block text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Payable Amount (₹)</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-700 font-bold text-sm">₹</span>
+            <input 
+              type="number" 
+              id="editReelAmount" 
+              min="0"
+              class="w-full pl-7 pr-3 py-2 text-sm font-bold text-emerald-900 bg-emerald-50/70 border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
+            >
+          </div>
+        </div>
+
+        <!-- Reel Link -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Reel URL Link</label>
+          <input 
+            type="url" 
+            id="editReelUrl" 
+            placeholder="https://www.instagram.com/reel/..." 
+            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
+          >
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeUpdateViewsModal()" class="flex-1 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
+          <button type="submit" class="flex-1 py-2 text-xs font-bold text-white insta-gradient-bg rounded-xl shadow-xs">Update Views</button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: EDIT CREATOR DEAL / UPI (WHEN CONVERSATION PROGRESSES) -->
+  <!-- ============================================================== -->
+  <div id="creatorDealModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      
+      <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg insta-gradient-bg flex items-center justify-center text-white text-xs">
+            <i class="fa-solid fa-handshake"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900">Set Creator Deal & Payment Info</h3>
+        </div>
+        <button onclick="closeCreatorDealModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="creatorDealForm" onsubmit="submitCreatorDeal(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="dealCreatorId" name="id">
+
+        <div>
+          <span class="text-xs text-pink-600 font-bold" id="dealCreatorHandle">@handle</span>
+          <p class="text-[11px] text-slate-500">Jab creator se baat finalize ho jaye, yahan deal terms aur UPI save kar dein.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Kitni Payment me Baat Fix hui (₹/Reel) *</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-700 font-bold text-sm">₹</span>
+            <input 
+              type="number" 
+              name="fixedRatePerReel" 
+              id="dealFixedRate" 
+              min="0"
+              placeholder="e.g. 2500" 
+              class="w-full pl-7 pr-3 py-2 text-sm font-bold text-emerald-900 bg-emerald-50/70 border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
+            >
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Creator UPI ID</label>
+          <input 
+            type="text" 
+            name="upiId" 
+            id="dealUpiId" 
+            placeholder="e.g. creator@oksbi" 
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Upload Creator QR Code Screenshot</label>
+          <input 
+            type="file" 
+            name="qrImage" 
+            accept="image/*" 
+            class="w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-pink-100 file:text-pink-700 cursor-pointer"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Notes / Terms</label>
+          <input 
+            type="text" 
+            name="notes" 
+            id="dealNotes" 
+            placeholder="e.g. 1 reel + 1 story" 
+            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
+          >
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeCreatorDealModal()" class="flex-1 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
+          <button type="submit" class="flex-1 py-2 text-xs font-bold text-white insta-gradient-bg rounded-xl shadow-xs">Save Deal Terms</button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: ADD REEL TO CREATOR -->
+  <!-- ============================================================== -->
+  <div id="reelModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-150">
+      
+      <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg insta-gradient-bg flex items-center justify-center text-white text-sm">
+            <i class="fa-solid fa-video"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Add New Reel for Creator</h3>
+            <p class="text-xs text-slate-500">Reel link, views (updateable anytime), and auto-pending status</p>
+          </div>
+        </div>
+        <button onclick="closeReelModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="addReelForm" onsubmit="submitNewReel(event)" class="overflow-y-auto p-6 space-y-4">
+        
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Select Creator from Outreach Sheet *</label>
+          <select 
+            name="creatorId" 
+            id="inputReelCreatorSelect" 
+            required 
+            onchange="handleReelCreatorChange(this.value)"
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
+          >
+            <option value="">-- Choose Creator --</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Reel Link / URL</label>
+          <input 
+            type="url" 
+            name="reelUrl" 
+            placeholder="https://www.instagram.com/reel/C8xyz123/" 
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
+          >
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Initial Views Count *</label>
+            <input 
+              type="number" 
+              name="viewsCount" 
+              min="0"
+              placeholder="e.g. 50000" 
+              class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
+            >
+            <p class="text-[10px] text-slate-400 mt-0.5">Baad me views kabhi bhi badhaye jaa sakte hain.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Payment Amount (₹) *</label>
+            <input 
+              type="number" 
+              name="amount" 
+              id="inputReelAmount" 
+              required 
+              min="0"
+              placeholder="2500" 
+              class="w-full px-3 py-2 text-sm font-bold text-emerald-900 bg-emerald-50/70 border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
+            >
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Reel Notes / Title</label>
+          <input 
+            type="text" 
+            name="notes" 
+            placeholder="e.g. Reel #2: Product unboxing" 
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
+          >
+        </div>
+
+        <div class="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs flex items-center gap-2">
+          <i class="fa-solid fa-clock text-amber-600 text-sm"></i>
+          <span>Nayi reel automatically <b>PENDING</b> status me list hogi jab tak manager pay nahi kar deta.</span>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="closeReelModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
+          <button type="submit" id="submitReelBtn" class="px-5 py-2 text-xs font-bold text-white insta-gradient-bg rounded-xl shadow-md hover:opacity-95 transition">Submit Reel</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: LOGIN / SWITCH USER WITH WORK EMAIL -->
+  <!-- ============================================================== -->
+  <div id="loginModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-sm overflow-hidden p-6 space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 insta-gradient-bg rounded-2xl flex items-center justify-center text-white text-xl mx-auto mb-2 shadow-md">
+          <i class="fa-solid fa-user-lock"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Work Email Sign In</h3>
+        <p class="text-xs text-slate-500">Apni company mail id se login karein</p>
+      </div>
+
+      <form onsubmit="handleUserLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Work Email ID *</label>
+          <input 
+            type="email" 
+            id="loginEmail" 
+            required 
+            placeholder="e.g. aman@company.com" 
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Your Full Name (Optional)</label>
+          <input 
+            type="text" 
+            id="loginName" 
+            placeholder="e.g. Aman Sharma" 
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
+          >
+        </div>
+
+        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-600 space-y-1">
+          <p class="font-bold flex items-center gap-1 text-slate-800">
+            <i class="fa-solid fa-shield-halved text-indigo-600"></i> Role Security:
+          </p>
+          <p>Manager permissions automatically sirf <b>Designated Manager Email</b> ko milti hain. Baaki sab Outreach Team role me login honge.</p>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 text-xs font-bold text-white insta-gradient-bg rounded-xl shadow-md hover:opacity-95 transition mt-2">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURE DESIGNATED MANAGER EMAIL -->
+  <div id="setManagerModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-sm overflow-hidden p-6 space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center justify-center text-indigo-600 text-xl mx-auto mb-2 shadow-xs">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">Designated Manager Email</h3>
+        <p class="text-xs text-slate-500">Sirf is specific mail id ko payment tick karne ki permission hogi</p>
+      </div>
+
+      <form onsubmit="handleSetManagerEmail(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Manager's Exact Email ID *</label>
+          <input 
+            type="email" 
+            id="inputDesignatedManagerEmail" 
+            required 
+            placeholder="e.g. manager@agency.com" 
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
+          >
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeSetManagerModal()" class="flex-1 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="submit" class="flex-1 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs">Set Manager ID</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: QR CODE SCAN & MANAGER PAY -->
+  <div id="qrModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg insta-gradient-bg flex items-center justify-center text-white text-xs">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900">Scan & Pay Creator</h3>
+        </div>
+        <button onclick="closeQrModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 text-center space-y-4">
+        <div>
+          <div class="flex items-center justify-center gap-1.5 text-pink-600 font-bold text-sm">
+            <i class="fa-brands fa-instagram"></i>
+            <span id="qrModalHandle">@creator</span>
+          </div>
+          <p class="text-xs text-slate-500" id="qrModalReachedTag">Outreach: Aman</p>
+          <h2 class="text-3xl font-black text-slate-900 mt-1" id="qrModalAmount">₹ 0</h2>
+          <p class="text-xs text-slate-500" id="qrModalViews">0 views recorded</p>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 inline-block shadow-inner">
+          <div id="qrDisplayContainer" class="flex items-center justify-center min-w-[200px] min-h-[200px]">
+            <img id="qrModalImage" src="" alt="Payment QR" class="max-w-[220px] max-h-[220px] object-contain rounded-xl shadow-xs hidden">
+            <div id="qrDynamicBox" class="p-2 bg-white rounded-xl shadow-xs"></div>
+          </div>
+          <p class="text-[11px] font-semibold text-slate-500 mt-2 flex items-center justify-center gap-1">
+            <i class="fa-solid fa-camera"></i> Scan with GPay / PhonePe / Paytm
+          </p>
+        </div>
+
+        <div id="qrModalUpiBox" class="bg-slate-100 p-2.5 rounded-xl flex items-center justify-between text-xs">
+          <span class="text-slate-600 font-medium truncate mr-2" id="qrModalUpiText">upi@id</span>
+          <button onclick="copyUpi()" class="px-2.5 py-1 bg-white text-slate-800 font-bold rounded-lg border border-slate-200 shadow-2xs hover:bg-slate-50 transition shrink-0">
+            <i class="fa-regular fa-copy"></i> Copy UPI
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex flex-col gap-2">
+          <button id="qrModalPayBtn" onclick="triggerMarkAsPaidFromModal()" class="w-full py-2.5 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check"></i> Mark as Paid (Payment Done)
+          </button>
+          <button onclick="closeQrModal()" class="w-full py-1.5 text-xs font-medium text-slate-500 hover:text-slate-700">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM PAYMENT DONE -->
+  <div id="confirmPaidModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-sm overflow-hidden p-6 text-center space-y-4">
+      <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto text-xl shadow-xs">
+        <i class="fa-solid fa-check-double"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-bold text-slate-900">Confirm Payment Done?</h3>
+        <p class="text-xs text-slate-500 mt-1">Reel for <span id="confirmCreatorHandle" class="font-bold text-pink-600">@handle</span> will be marked as PAID.</p>
+      </div>
+      <div class="text-left space-y-1">
+        <label class="text-[11px] font-semibold text-slate-600">UTR / Transaction Ref (Optional)</label>
+        <input type="text" id="confirmTxRef" placeholder="e.g. UTR 4289410948" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+        <button onclick="executeMarkAsPaid()" class="flex-1 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs">Yes, Payment Done!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+    <span id="toastMsg">Action completed successfully!</span>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- JAVASCRIPT LOGIC -->
+  <!-- ============================================================== -->
+  <script>
+    let currentUser = {
+      email: 'aman@agency.com',
+      name: 'Aman Sharma',
+      role: 'outreach'
+    };
+
+    let designatedManagerEmail = 'harsh.gupta@houseofedtech.in';
+
+    let activeView = 'reels';
+    let currentReelFilter = 'pending';
+    let reelSearchQuery = '';
+    let creatorSearchQuery = '';
+
+    let allCreators = [];
+    let currentReels = [];
+    let activeModalReel = null;
+    let pendingConfirmReelId = null;
+    let isDuplicateCreator = false;
+
+    // Load User from LocalStorage or Prompt
+    document.addEventListener('DOMContentLoaded', async () => {
+      await fetchAppConfig();
+      const savedUser = localStorage.getItem('instapay_user');
+      if (savedUser) {
+        try {
+          currentUser = JSON.parse(savedUser);
+          // Re-evaluate role against current designated manager
+          currentUser.role = (currentUser.email.toLowerCase() === designatedManagerEmail.toLowerCase()) ? 'manager' : 'outreach';
+        } catch (e) {}
+      } else {
+        currentUser.role = (currentUser.email.toLowerCase() === designatedManagerEmail.toLowerCase()) ? 'manager' : 'outreach';
+        localStorage.setItem('instapay_user', JSON.stringify(currentUser));
+      }
+      updateUserUI();
+      loadAllData();
+    });
+
+    async function fetchAppConfig() {
+      try {
+        const res = await fetch('/api/config');
+        const json = await res.json();
+        if (json.success && json.managerEmail) {
+          designatedManagerEmail = json.managerEmail.toLowerCase();
+        }
+      } catch (e) {
+        console.error('Config fetch error:', e);
+      }
+    }
+
+    function updateUserUI() {
+      const isManager = (currentUser.email || '').toLowerCase() === designatedManagerEmail.toLowerCase();
+      currentUser.role = isManager ? 'manager' : 'outreach';
+
+      document.getElementById('userDisplayName').innerText = currentUser.name || currentUser.email;
+      document.getElementById('userRoleBadge').innerHTML = isManager 
+        ? '<span class="text-emerald-700 font-bold">👑 Manager (Finance)</span>' 
+        : '<span class="text-slate-500">Outreach Team</span>';
+      document.getElementById('userAvatar').innerText = (currentUser.name || currentUser.email).charAt(0).toUpperCase();
+      document.getElementById('fastModalUserTag').innerText = currentUser.name || currentUser.email;
+      document.getElementById('activeUserLabel').innerHTML = isManager 
+        ? `<b class="text-emerald-700">👑 ${currentUser.name} (Manager)</b>` 
+        : `<b>${currentUser.name} (Outreach)</b> • Manager: <span class="font-mono text-slate-600">${designatedManagerEmail}</span>`;
+    }
+
+    // Login modal
+    function openLoginModal() {
+      document.getElementById('loginEmail').value = currentUser.email || '';
+      document.getElementById('loginName').value = currentUser.name || '';
+      document.getElementById('loginModal').classList.remove('hidden');
+    }
+
+    async function handleUserLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const name = document.getElementById('loginName').value.trim();
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, name })
+        });
+        const json = await res.json();
+        if (json.success) {
+          currentUser = json.user;
+          if (json.managerEmail) designatedManagerEmail = json.managerEmail.toLowerCase();
+          localStorage.setItem('instapay_user', JSON.stringify(currentUser));
+          updateUserUI();
+          document.getElementById('loginModal').classList.add('hidden');
+          showToast(`Signed in as ${currentUser.name} (${currentUser.role.toUpperCase()})!`, 'success');
+          loadAllData();
+        }
+      } catch (err) {
+        console.error('Login error:', err);
+      }
+    }
+
+    // Set Manager Email Modal
+    function openSetManagerModal() {
+      document.getElementById('inputDesignatedManagerEmail').value = designatedManagerEmail;
+      document.getElementById('setManagerModal').classList.remove('hidden');
+    }
+
+    function closeSetManagerModal() {
+      document.getElementById('setManagerModal').classList.add('hidden');
+    }
+
+    async function handleSetManagerEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById('inputDesignatedManagerEmail').value.trim();
+      try {
+        const res = await fetch('/api/config/manager-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ managerEmail: email })
+        });
+        const json = await res.json();
+        if (json.success) {
+          designatedManagerEmail = json.managerEmail.toLowerCase();
+          closeSetManagerModal();
+          updateUserUI();
+          showToast(`Manager ID updated to: ${designatedManagerEmail}!`, 'success');
+          loadAllData();
+        }
+      } catch (err) {
+        console.error('Set manager error:', err);
+      }
+    }
+        console.error('Login error:', err);
+      }
+    }
+
+    // View Switcher
+    function switchView(view) {
+      activeView = view;
+      const reelsSec = document.getElementById('reelsViewSection');
+      const creatorsSec = document.getElementById('creatorsViewSection');
+      const reelsTab = document.getElementById('viewTabReels');
+      const creatorsTab = document.getElementById('viewTabCreators');
+
+      if (view === 'reels') {
+        reelsSec.classList.remove('hidden');
+        creatorsSec.classList.add('hidden');
+        reelsTab.className = 'px-5 py-2 text-xs font-bold rounded-lg transition text-slate-900 bg-white shadow-xs flex items-center gap-2';
+        creatorsTab.className = 'px-5 py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-2';
+      } else {
+        reelsSec.classList.add('hidden');
+        creatorsSec.classList.remove('hidden');
+        creatorsTab.className = 'px-5 py-2 text-xs font-bold rounded-lg transition text-slate-900 bg-white shadow-xs flex items-center gap-2';
+        reelsTab.className = 'px-5 py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-2';
+      }
+    }
+
+    async function loadAllData() {
+      await Promise.all([fetchStats(), fetchCreators(), fetchReels()]);
+    }
+
+    // ================= STATS =================
+    async function fetchStats() {
+      try {
+        const res = await fetch('/api/stats');
+        const json = await res.json();
+        if (json.success) {
+          const s = json.stats;
+          document.getElementById('statPendingAmount').innerText = '₹ ' + s.pendingAmount.toLocaleString('en-IN');
+          document.getElementById('statPendingCount').innerText = s.pendingCount;
+          document.getElementById('badgePendingReelsCount').innerText = s.pendingCount;
+          document.getElementById('subBadgePending').innerText = s.pendingCount;
+
+          document.getElementById('statPaidAmount').innerText = '₹ ' + s.paidAmount.toLocaleString('en-IN');
+          document.getElementById('statPaidCount').innerText = s.paidCount;
+          document.getElementById('subBadgePaid').innerText = s.paidCount;
+
+          document.getElementById('statCreatorsCount').innerText = s.totalCreators;
+          document.getElementById('badgeCreatorsCount').innerText = s.totalCreators;
+          document.getElementById('statReelsCount').innerText = s.totalReels;
+        }
+      } catch (e) {
+        console.error('Stats error:', e);
+      }
+    }
+
+    // ================= CREATORS TABLE =================
+    async function fetchCreators() {
+      try {
+        const res = await fetch(`/api/creators?search=${encodeURIComponent(creatorSearchQuery)}`);
+        const json = await res.json();
+        if (json.success) {
+          allCreators = json.data || [];
+          renderCreatorsTable(allCreators);
+          populateCreatorDropdown(allCreators);
+        }
+      } catch (e) {
+        console.error('Creators error:', e);
+      }
+    }
+
+    function renderCreatorsTable(creators) {
+      const tbody = document.getElementById('creatorsTableBody');
+      if (!creators || creators.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No creators in outreach sheet. Click "+ New Outreach Entry" to add.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = creators.map(c => {
+        const cleanPhone = (c.phone || '').replace(/\D/g, '');
+        const waLink = cleanPhone ? `https://wa.me/${cleanPhone}` : null;
+        const reachedName = c.reachedOutBy ? c.reachedOutBy.name : 'Not assigned';
+        const reachedEmail = c.reachedOutBy ? c.reachedOutBy.email : '';
+        const isCurrentAssignee = c.reachedOutBy && c.reachedOutBy.email === currentUser.email;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            
+            <!-- Creator Instagram -->
+            <td class="py-3.5 px-4">
+              <a href="https://www.instagram.com/${c.instaHandle}/" target="_blank" class="font-extrabold text-slate-900 hover:text-pink-600 transition flex items-center gap-1.5 text-xs">
+                <i class="fa-brands fa-instagram text-pink-600 text-sm"></i>
+                @${c.instaHandle}
+                <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-400"></i>
+              </a>
+            </td>
+
+            <!-- Contact -->
+            <td class="py-3.5 px-4">
+              ${waLink ? `
+                <a href="${waLink}" target="_blank" class="text-xs font-bold text-emerald-600 hover:underline flex items-center gap-1">
+                  <i class="fa-brands fa-whatsapp text-emerald-500"></i> ${c.phone}
+                </a>
+              ` : `<span class="text-xs text-slate-600">${c.phone}</span>`}
+            </td>
+
+            <!-- Reached Out By (With Claim / Re-assign button) -->
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
+                  isCurrentAssignee ? 'bg-pink-100 text-pink-800' : 'bg-slate-100 text-slate-700'
+                }">
+                  <i class="fa-solid fa-user-check text-[10px]"></i> ${reachedName}
+                </span>
+                ${!isCurrentAssignee ? `
+                  <button onclick="claimCreator('${c.id}', '${c.instaHandle}')" class="text-[10px] font-semibold text-indigo-600 hover:underline" title="Claim creator as reached out by you">
+                    I Reached Out
+                  </button>
+                ` : ''}
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5 truncate max-w-[130px]">${reachedEmail}</div>
+            </td>
+
+            <!-- Deal Rate -->
+            <td class="py-3.5 px-4">
+              ${c.fixedRatePerReel > 0 ? `
+                <div class="font-black text-emerald-700 text-sm">₹ ${Number(c.fixedRatePerReel).toLocaleString('en-IN')}<span class="text-[10px] font-normal text-slate-500">/reel</span></div>
+              ` : `
+                <button onclick="openCreatorDealModal('${c.id}')" class="text-[11px] font-bold text-amber-600 hover:underline flex items-center gap-1">
+                  <i class="fa-solid fa-circle-plus"></i> Set Deal Rate
+                </button>
+              `}
+            </td>
+
+            <!-- Reels Metric -->
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-1.5 text-xs">
+                <span class="font-bold text-slate-800">${c.totalReels} reels</span>
+                ${c.pendingReelsCount > 0 ? `
+                  <span class="px-1.5 py-0.2 bg-amber-100 text-amber-800 rounded font-semibold text-[10px]">${c.pendingReelsCount} pending</span>
+                ` : '<span class="text-[10px] text-slate-400">0 pending</span>'}
+              </div>
+            </td>
+
+            <!-- QR / UPI -->
+            <td class="py-3.5 px-4">
+              ${c.upiId ? `
+                <span class="text-xs font-mono text-slate-600 truncate block max-w-[110px]">${c.upiId}</span>
+              ` : `
+                <button onclick="openCreatorDealModal('${c.id}')" class="text-[11px] text-slate-400 hover:text-slate-600 underline">Add UPI/QR</button>
+              `}
+            </td>
+
+            <!-- Actions -->
+            <td class="py-3.5 px-4 text-right space-x-1">
+              <a href="/creator.html?handle=${c.instaHandle}" target="_blank" class="px-2 py-1 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition inline-flex items-center gap-1" title="Open / Share Creator Self-Dashboard">
+                <i class="fa-solid fa-mobile-screen text-[10px]"></i> Portal
+              </a>
+              <button onclick="openReelModalForCreator('${c.id}')" class="px-2.5 py-1 text-xs font-bold text-white insta-gradient-bg rounded-lg shadow-2xs hover:opacity-95 transition" title="Add Reel for this creator">
+                + Reel
+              </button>
+              <button onclick="openCreatorDealModal('${c.id}')" class="p-1 text-slate-400 hover:text-slate-700 rounded" title="Edit Deal & UPI">
+                <i class="fa-solid fa-pen-to-square text-xs"></i>
+              </button>
+              <button onclick="deleteCreator('${c.id}', '${c.instaHandle}')" class="p-1 text-slate-300 hover:text-rose-500 rounded" title="Delete Creator">
+                <i class="fa-regular fa-trash-can text-xs"></i>
+              </button>
+            </td>
+
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function populateCreatorDropdown(creators) {
+      const select = document.getElementById('inputReelCreatorSelect');
+      const currentVal = select.value;
+      select.innerHTML = '<option value="">-- Choose Creator --</option>' +
+        creators.map(c => `
+          <option value="${c.id}" data-rate="${c.fixedRatePerReel}">
+            @${c.instaHandle} (Reached by: ${c.reachedOutBy ? c.reachedOutBy.name : 'Team'}) - ₹${c.fixedRatePerReel || 0}/reel
+          </option>
+        `).join('');
+      if (currentVal) select.value = currentVal;
+    }
+
+    // Claim Creator
+    async function claimCreator(creatorId, handle) {
+      try {
+        const res = await fetch(`/api/creators/${creatorId}/reachout`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userEmail: currentUser.email,
+            userName: currentUser.name
+          })
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast(`Marked @${handle} as reached out by ${currentUser.name}!`, 'success');
+          loadAllData();
+        }
+      } catch (e) {
+        console.error('Claim error:', e);
+      }
+    }
+
+    // ================= REELS TABLE =================
+    async function fetchReels() {
+      try {
+        const url = `/api/reels?status=${currentReelFilter}&search=${encodeURIComponent(reelSearchQuery)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.success) {
+          currentReels = json.data || [];
+          renderReels(currentReels);
+        }
+      } catch (e) {
+        console.error('Reels error:', e);
+      }
+    }
+
+    function renderReels(reels) {
+      const tbody = document.getElementById('reelsTableBody');
+      const emptyState = document.getElementById('reelsEmptyState');
+
+      if (!reels || reels.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = reels.map(r => {
+        const isPaid = r.status === 'paid';
+        const isManager = currentUser.role === 'manager';
+        const formattedDate = new Date(r.createdAt).toLocaleDateString('en-IN', {
+          day: '2-digit', month: 'short'
+        });
+        const paidDate = r.paidAt ? new Date(r.paidAt).toLocaleString('en-IN', {
+          day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+        }) : '';
+
+        const viewsFormatted = r.viewsCount ? Number(r.viewsCount).toLocaleString('en-IN') : '0';
+        const amountFormatted = Number(r.amount || 0).toLocaleString('en-IN');
+        const reachedName = r.reachedOutBy ? r.reachedOutBy.name : (r.addedBy || 'Outreach');
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition ${isPaid ? 'bg-emerald-50/20' : ''}">
+            
+            <!-- Status & Manager Tick -->
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2">
+                ${isManager ? `
+                  <button 
+                    onclick="toggleReelPaymentStatus('${r.id}', '${r.status}', '${r.instaHandle}')" 
+                    title="${isPaid ? 'Manager: Click to revert to Pending' : 'Manager: Click to Mark as Paid'}"
+                    class="w-8 h-8 rounded-xl flex items-center justify-center transition border ${
+                      isPaid 
+                      ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs hover:bg-emerald-700' 
+                      : 'bg-white border-amber-300 text-amber-500 hover:bg-amber-50 hover:border-amber-400'
+                    }"
+                  >
+                    <i class="fa-solid ${isPaid ? 'fa-check' : 'fa-hourglass-start'} text-sm"></i>
+                  </button>
+                ` : `
+                  <button 
+                    onclick="alertNotManager()" 
+                    title="Payment verification locked: Sirf Manager pay tick kar sakta hai"
+                    class="w-8 h-8 rounded-xl flex items-center justify-center border ${
+                      isPaid 
+                      ? 'bg-emerald-100 border-emerald-300 text-emerald-700 cursor-default' 
+                      : 'bg-slate-100 border-slate-200 text-slate-400 cursor-pointer hover:bg-slate-200'
+                    }"
+                  >
+                    <i class="fa-solid ${isPaid ? 'fa-check' : 'fa-lock'} text-xs"></i>
+                  </button>
+                `}
+                <div>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800 animate-pulse'
+                  }">
+                    ${isPaid ? 'PAYMENT DONE' : 'PENDING'}
+                  </span>
+                  ${isPaid ? `<p class="text-[10px] text-slate-400 mt-0.5">Paid: ${paidDate}</p>` : ''}
+                </div>
+              </div>
+            </td>
+
+            <!-- Creator & Outreach Person -->
+            <td class="py-3.5 px-4">
+              <div class="space-y-0.5">
+                <a href="https://www.instagram.com/${r.instaHandle}/" target="_blank" class="font-bold text-slate-900 hover:text-pink-600 transition flex items-center gap-1 text-xs">
+                  @${r.instaHandle}
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-400"></i>
+                </a>
+                <div class="text-[11px] text-slate-500">
+                  Reached by: <b class="text-slate-700">${reachedName}</b>
+                </div>
+              </div>
+            </td>
+
+            <!-- Views (With Live Update Button) -->
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  <i class="fa-solid fa-eye text-indigo-500 text-[10px]"></i> ${viewsFormatted} views
+                </span>
+                <!-- Button to update views anytime -->
+                <button 
+                  onclick="openUpdateViewsModal('${r.id}', ${r.viewsCount || 0}, ${r.amount || 0}, '${r.instaHandle}', '${r.reelUrl || ''}')"
+                  class="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition"
+                  title="Update views count anytime"
+                >
+                  <i class="fa-solid fa-pen-to-square text-xs"></i>
+                </button>
+              </div>
+              ${r.viewsUpdatedBy ? `
+                <div class="text-[10px] text-slate-400 mt-0.5">Updated by: ${r.viewsUpdatedBy}</div>
+              ` : ''}
+            </td>
+
+            <!-- Reel Link -->
+            <td class="py-3.5 px-4">
+              <div class="space-y-0.5">
+                <span class="text-xs font-bold text-slate-800">Reel #${r.reelNumber || 1}</span>
+                ${r.reelUrl ? `
+                  <div>
+                    <a href="${r.reelUrl}" target="_blank" class="text-xs text-indigo-600 hover:underline flex items-center gap-1">
+                      <i class="fa-solid fa-video text-[10px]"></i> View Reel
+                    </a>
+                  </div>
+                ` : '<div class="text-[11px] text-slate-400">No link</div>'}
+              </div>
+            </td>
+
+            <!-- Amount -->
+            <td class="py-3.5 px-4">
+              <div class="font-black text-base ${isPaid ? 'text-emerald-700' : 'text-slate-900'}">
+                ₹ ${amountFormatted}
+              </div>
+            </td>
+
+            <!-- QR Code Button -->
+            <td class="py-3.5 px-4">
+              <button 
+                onclick="openQrModalForReel('${r.id}')" 
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs hover:border-pink-300 transition"
+              >
+                <i class="fa-solid fa-qrcode text-pink-600"></i> View QR / Pay
+              </button>
+            </td>
+
+            <!-- Actions -->
+            <td class="py-3.5 px-4 text-right">
+              <button onclick="deleteReel('${r.id}')" class="text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition" title="Delete Reel">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </td>
+
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ================= FAST CREATOR ONBOARDING =================
+    function openFastCreatorModal() {
+      document.getElementById('fastCreatorModal').classList.remove('hidden');
+      document.getElementById('fastModalUserTag').innerText = currentUser.name || currentUser.email;
+      checkDuplicateCreator('');
+      setTimeout(() => document.getElementById('inputFastHandle').focus(), 100);
+    }
+
+    function closeFastCreatorModal() {
+      document.getElementById('fastCreatorModal').classList.add('hidden');
+      document.getElementById('fastCreatorForm').reset();
+      checkDuplicateCreator('');
+    }
+
+    function checkDuplicateCreator(val) {
+      const clean = (val || '').trim().replace(/^@+/, '').toLowerCase();
+      const warningBox = document.getElementById('fastDuplicateWarning');
+      const warningText = document.getElementById('fastDuplicateText');
+      const inputEl = document.getElementById('inputFastHandle');
+      const submitBtn = document.getElementById('submitFastBtn');
+
+      if (!clean) {
+        warningBox.classList.add('hidden');
+        inputEl.classList.remove('border-rose-500');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        isDuplicateCreator = false;
+        return;
+      }
+
+      const match = allCreators.find(c => (c.instaHandle || '').toLowerCase() === clean);
+
+      if (match) {
+        isDuplicateCreator = true;
+        warningBox.classList.remove('hidden');
+        const reachedBy = match.reachedOutBy ? match.reachedOutBy.name : 'team member';
+        warningText.innerHTML = `Yeh creator <b>@${match.instaHandle}</b> already sheet me add ho chuka hai!<br>
+          <span class="inline-block mt-0.5">• Reached Out By: <b>${reachedBy}</b></span><br>
+          Duplicate add nahi kar sakte. Aap is creator ke liye seedha "+ Add Reel" kar sakte hain.`;
+        
+        inputEl.classList.add('border-rose-500');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        isDuplicateCreator = false;
+        warningBox.classList.add('hidden');
+        inputEl.classList.remove('border-rose-500');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    async function submitFastCreator(e) {
+      e.preventDefault();
+      if (isDuplicateCreator) {
+        alert('Creator already exists in sheet!');
+        return;
+      }
+
+      const handle = document.getElementById('inputFastHandle').value;
+      const phone = document.querySelector('#fastCreatorForm input[name="phone"]').value;
+      const submitBtn = document.getElementById('submitFastBtn');
+
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Adding...';
+
+      try {
+        const res = await fetch('/api/creators', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            instaHandle: handle,
+            phone: phone,
+            userEmail: currentUser.email,
+            userName: currentUser.name
+          })
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast(`Creator @${json.data.instaHandle} added to sheet by ${currentUser.name}!`, 'success');
+          closeFastCreatorModal();
+          switchView('creators');
+          await loadAllData();
+        } else {
+          alert('Cannot Add: ' + json.message);
+        }
+      } catch (err) {
+        console.error('Submit error:', err);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Add to Outreach Sheet';
+      }
+    }
+
+    // ================= UPDATE REEL VIEWS MODAL =================
+    function openUpdateViewsModal(reelId, views, amount, handle, reelUrl) {
+      document.getElementById('editReelId').value = reelId;
+      document.getElementById('editReelViews').value = views || '';
+      document.getElementById('editReelAmount').value = amount || '';
+      document.getElementById('editReelUrl').value = reelUrl || '';
+      document.getElementById('editReelCreatorTag').innerText = '@' + handle;
+      document.getElementById('updateViewsModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('editReelViews').focus(), 100);
+    }
+
+    function closeUpdateViewsModal() {
+      document.getElementById('updateViewsModal').classList.add('hidden');
+    }
+
+    async function submitUpdateViews(e) {
+      e.preventDefault();
+      const reelId = document.getElementById('editReelId').value;
+      const views = document.getElementById('editReelViews').value;
+      const amount = document.getElementById('editReelAmount').value;
+      const reelUrl = document.getElementById('editReelUrl').value;
+
+      try {
+        const res = await fetch(`/api/reels/${reelId}/views`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            viewsCount: views,
+            amount: amount,
+            reelUrl: reelUrl,
+            userName: currentUser.name,
+            userEmail: currentUser.email
+          })
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast(`Views updated to ${Number(views).toLocaleString('en-IN')} by ${currentUser.name}!`, 'success');
+          closeUpdateViewsModal();
+          loadAllData();
+        }
+      } catch (err) {
+        console.error('Update views error:', err);
+      }
+    }
+
+    // ================= CREATOR DEAL / UPI MODAL =================
+    function openCreatorDealModal(creatorId) {
+      const creator = allCreators.find(c => c.id === creatorId);
+      if (!creator) return;
+
+      document.getElementById('dealCreatorId').value = creator.id;
+      document.getElementById('dealCreatorHandle').innerText = '@' + creator.instaHandle;
+      document.getElementById('dealFixedRate').value = creator.fixedRatePerReel || '';
+      document.getElementById('dealUpiId').value = creator.upiId || '';
+      document.getElementById('dealNotes').value = creator.notes || '';
+      document.getElementById('creatorDealModal').classList.remove('hidden');
+    }
+
+    function closeCreatorDealModal() {
+      document.getElementById('creatorDealModal').classList.add('hidden');
+    }
+
+    async function submitCreatorDeal(e) {
+      e.preventDefault();
+      const creatorId = document.getElementById('dealCreatorId').value;
+      const form = document.getElementById('creatorDealForm');
+      const formData = new FormData(form);
+
+      try {
+        const res = await fetch(`/api/creators/${creatorId}/deal`, {
+          method: 'PATCH',
+          body: formData
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast('Deal details & UPI saved successfully!', 'success');
+          closeCreatorDealModal();
+          loadAllData();
+        }
+      } catch (err) {
+        console.error('Deal submit error:', err);
+      }
+    }
+
+    // ================= ADD REEL =================
+    function openReelModal() {
+      document.getElementById('reelModal').classList.remove('hidden');
+      populateCreatorDropdown(allCreators);
+    }
+
+    function openReelModalForCreator(creatorId) {
+      openReelModal();
+      const select = document.getElementById('inputReelCreatorSelect');
+      select.value = creatorId;
+      handleReelCreatorChange(creatorId);
+    }
+
+    function closeReelModal() {
+      document.getElementById('reelModal').classList.add('hidden');
+      document.getElementById('addReelForm').reset();
+    }
+
+    function handleReelCreatorChange(creatorId) {
+      if (!creatorId) return;
+      const creator = allCreators.find(c => c.id === creatorId);
+      if (creator) {
+        document.getElementById('inputReelAmount').value = creator.fixedRatePerReel || '';
+      }
+    }
+
+    async function submitNewReel(e) {
+      e.preventDefault();
+      const form = document.getElementById('addReelForm');
+      const formData = new FormData(form);
+      formData.append('userEmail', currentUser.email);
+      formData.append('userName', currentUser.name);
+
+      const submitBtn = document.getElementById('submitReelBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Adding Reel...';
+
+      try {
+        const res = await fetch('/api/reels', {
+          method: 'POST',
+          body: formData
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast('✅ Nayi Reel add ho gayi! Status: PENDING for Manager.', 'success');
+          closeReelModal();
+          switchView('reels');
+          loadAllData();
+        } else {
+          alert('Cannot Add Reel: ' + json.message);
+        }
+      } catch (err) {
+        console.error('Submit reel error:', err);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Submit Reel';
+      }
+    }
+
+    // ================= SCAN QR & MANAGER PAY =================
+    function openQrModalForReel(reelId) {
+      const reel = currentReels.find(r => r.id === reelId);
+      if (!reel) return;
+      activeModalReel = reel;
+
+      document.getElementById('qrModalHandle').innerText = '@' + reel.instaHandle;
+      document.getElementById('qrModalReachedTag').innerText = `Outreach Staff: ${reel.reachedOutBy ? reel.reachedOutBy.name : (reel.addedBy || 'Team')}`;
+      document.getElementById('qrModalAmount').innerText = '₹ ' + Number(reel.amount).toLocaleString('en-IN');
+      document.getElementById('qrModalViews').innerText = `Reel #${reel.reelNumber || 1} • ${Number(reel.viewsCount || 0).toLocaleString('en-IN')} views`;
+
+      const imgEl = document.getElementById('qrModalImage');
+      const dynamicBox = document.getElementById('qrDynamicBox');
+      const upiBox = document.getElementById('qrModalUpiBox');
+      const upiText = document.getElementById('qrModalUpiText');
+      const payBtn = document.getElementById('qrModalPayBtn');
+
+      dynamicBox.innerHTML = '';
+
+      const isManager = currentUser.role === 'manager';
+
+      if (reel.status === 'paid') {
+        payBtn.className = 'w-full py-2.5 px-4 text-xs font-bold text-white bg-slate-500 rounded-xl cursor-default flex items-center justify-center gap-2';
+        payBtn.innerHTML = '<i class="fa-solid fa-check"></i> Already Paid';
+        payBtn.disabled = true;
+      } else if (!isManager) {
+        payBtn.className = 'w-full py-2.5 px-4 text-xs font-bold text-slate-500 bg-slate-100 rounded-xl cursor-not-allowed flex items-center justify-center gap-2 border border-slate-200';
+        payBtn.innerHTML = '<i class="fa-solid fa-lock text-slate-400"></i> Locked (Sirf Manager Pay Mark Kar Sakta Hai)';
+        payBtn.disabled = true;
+      } else {
+        payBtn.className = 'w-full py-2.5 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition flex items-center justify-center gap-2';
+        payBtn.innerHTML = '<i class="fa-solid fa-check"></i> Mark as Paid (Payment Done)';
+        payBtn.disabled = false;
+      }
+
+      const qrUrl = reel.qrCodeUrl || reel.creatorQrCodeUrl;
+      const effectiveUpi = reel.upiId || reel.creatorUpi;
+
+      if (qrUrl) {
+        imgEl.src = qrUrl;
+        imgEl.classList.remove('hidden');
+        dynamicBox.classList.add('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+        dynamicBox.classList.remove('hidden');
+
+        const payee = effectiveUpi || 'creator@upi';
+        const upiString = `upi://pay?pa=${encodeURIComponent(payee)}&pn=${encodeURIComponent(reel.instaHandle)}&am=${reel.amount}&cu=INR`;
+
+        new QRCode(dynamicBox, {
+          text: upiString,
+          width: 180,
+          height: 180,
+          colorDark : "#000000",
+          colorLight : "#ffffff",
+          correctLevel : QRCode.CorrectLevel.M
+        });
+      }
+
+      if (effectiveUpi) {
+        upiBox.classList.remove('hidden');
+        upiText.innerText = effectiveUpi;
+      } else {
+        upiBox.classList.add('hidden');
+      }
+
+      document.getElementById('qrModal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrModal').classList.add('hidden');
+      activeModalReel = null;
+    }
+
+    function copyUpi() {
+      if (activeModalReel) {
+        const upi = activeModalReel.upiId || activeModalReel.creatorUpi;
+        if (upi) {
+          navigator.clipboard.writeText(upi);
+          showToast('UPI ID copied to clipboard!', 'info');
+        }
+      }
+    }
+
+    function triggerMarkAsPaidFromModal() {
+      if (!activeModalReel) return;
+      const r = activeModalReel;
+      closeQrModal();
+      toggleReelPaymentStatus(r.id, r.status, r.instaHandle);
+    }
+
+    function alertNotManager() {
+      alert(`🔒 Access Restricted:\nSirf designated Manager (${designatedManagerEmail}) hi payment verify karke tick kar sakta hai!\n\nAapki current role "Outreach Team" hai.`);
+    }
+
+    function toggleReelPaymentStatus(id, currentStatus, handle) {
+      if (currentUser.role !== 'manager') {
+        alertNotManager();
+        return;
+      }
+
+      if (currentStatus === 'paid') {
+        if (confirm(`Revert reel for @${handle} back to PENDING?`)) {
+          updateReelStatus(id, 'pending');
+        }
+      } else {
+        pendingConfirmReelId = id;
+        document.getElementById('confirmCreatorHandle').innerText = '@' + handle;
+        document.getElementById('confirmTxRef').value = '';
+        document.getElementById('confirmPaidModal').classList.remove('hidden');
+      }
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmPaidModal').classList.add('hidden');
+      pendingConfirmReelId = null;
+    }
+
+    async function executeMarkAsPaid() {
+      if (!pendingConfirmReelId) return;
+      const txRef = document.getElementById('confirmTxRef').value;
+      const id = pendingConfirmReelId;
+      closeConfirmModal();
+      await updateReelStatus(id, 'paid', txRef);
+    }
+
+    async function updateReelStatus(id, status, transactionRef = '') {
+      try {
+        const res = await fetch(`/api/reels/${id}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            status,
+            transactionRef,
+            userEmail: currentUser.email,
+            paidBy: `${currentUser.name} (Manager)`
+          })
+        });
+        const json = await res.json();
+        if (json.success) {
+          if (status === 'paid') {
+            showToast('✅ Payment Marked as DONE by Manager!', 'success');
+          } else {
+            showToast('Reverted to PENDING status.', 'info');
+          }
+          loadAllData();
+        } else {
+          alert('❌ ' + json.message);
+        }
+      } catch (e) {
+        console.error('Status error:', e);
+      }
+    }
+        console.error('Status error:', e);
+      }
+    }
+
+    async function deleteReel(id) {
+      if (!confirm('Are you sure you want to delete this reel?')) return;
+      try {
+        const res = await fetch(`/api/reels/${id}`, { method: 'DELETE' });
+        const json = await res.json();
+        if (json.success) {
+          showToast('Reel deleted.', 'info');
+          loadAllData();
+        }
+      } catch (e) {}
+    }
+
+    async function deleteCreator(id, handle) {
+      if (!confirm(`Delete creator @${handle} and all associated reels?`)) return;
+      try {
+        const res = await fetch(`/api/creators/${id}`, { method: 'DELETE' });
+        const json = await res.json();
+        if (json.success) {
+          showToast('Creator deleted.', 'info');
+          loadAllData();
+        }
+      } catch (e) {}
+    }
+
+    function setReelFilter(filter) {
+      currentReelFilter = filter;
+      const tabs = {
+        pending: document.getElementById('tabReelPending'),
+        paid: document.getElementById('tabReelPaid'),
+        all: document.getElementById('tabReelAll')
+      };
+
+      Object.keys(tabs).forEach(k => {
+        if (k === filter) {
+          tabs[k].className = 'px-4 py-1.5 text-xs font-bold rounded-lg transition text-slate-900 bg-white shadow-xs';
+        } else {
+          tabs[k].className = 'px-4 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      fetchReels();
+    }
+
+    let searchReelDebounce;
+    function handleReelSearch(val) {
+      clearTimeout(searchReelDebounce);
+      searchReelDebounce = setTimeout(() => {
+        reelSearchQuery = val;
+        fetchReels();
+      }, 250);
+    }
+
+    let searchCreatorDebounce;
+    function handleCreatorSearch(val) {
+      clearTimeout(searchCreatorDebounce);
+      searchCreatorDebounce = setTimeout(() => {
+        creatorSearchQuery = val;
+        fetchCreators();
+      }, 250);
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMsg.innerText = message;
+      if (type === 'success') {
+        toastIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+      } else {
+        toastIcon.className = 'fa-solid fa-circle-info text-blue-400 text-base';
+      }
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3500);
+    }
+  </script>
+</body>
+</html>

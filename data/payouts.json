@@ -1,0 +1,20 @@
+[
+  {
+    "id": "pay_sample2",
+    "createdAt": "2026-11-27T16:30:00.000Z",
+    "instaHandle": "priya_fashion_style",
+    "reelUrl": "https://www.instagram.com/reel/C8_demo_2/",
+    "viewsCount": 120000,
+    "payPerReel": 3000,
+    "calculationType": "fixed",
+    "amount": 3000,
+    "upiId": "priya.fashion@okhdfcbank",
+    "qrCodeUrl": null,
+    "outreachStaff": "Neha",
+    "notes": "Winter collection try-on haul reel.",
+    "status": "paid",
+    "paidAt": "2026-11-28T09:15:00.000Z",
+    "paidBy": "Manager",
+    "transactionRef": "UTR-4829104928"
+  }
+]

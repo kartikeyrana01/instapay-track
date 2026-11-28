@@ -1,0 +1,179 @@
+{
+  "config": {
+    "managerEmail": "harsh.gupta@houseofedtech.in"
+  },
+  "users": [
+    {
+      "id": "usr_mgr",
+      "email": "harsh.gupta@houseofedtech.in",
+      "name": "Harsh Gupta",
+      "role": "manager",
+      "lastLogin": "2026-11-28T12:37:35.414Z"
+    },
+    {
+      "id": "usr_1",
+      "email": "aman@houseofedtech.in",
+      "name": "Aman Sharma",
+      "role": "outreach",
+      "lastLogin": "2026-11-28T10:00:00.000Z"
+    },
+    {
+      "id": "usr_2",
+      "email": "neha@houseofedtech.in",
+      "name": "Neha Patel",
+      "role": "outreach",
+      "lastLogin": "2026-11-28T11:00:00.000Z"
+    },
+    {
+      "id": "usr_f466f3",
+      "email": "rohit@houseofedtech.in",
+      "name": "Rohit Verma",
+      "role": "outreach",
+      "lastLogin": "2026-11-28T12:37:35.407Z"
+    }
+  ],
+  "creators": [
+    {
+      "id": "creator_62153833",
+      "instaHandle": "fitness_with_ajay",
+      "phone": "+91 9899887766",
+      "reachedOutBy": {
+        "email": "aman@agency.com",
+        "name": "Aman Sharma",
+        "date": "2026-11-28T12:29:30.428Z"
+      },
+      "fixedRatePerReel": 0,
+      "upiId": "",
+      "qrCodeUrl": null,
+      "notes": "",
+      "createdAt": "2026-11-28T12:29:30.430Z"
+    },
+    {
+      "id": "creator_1",
+      "instaHandle": "travel_with_rohit",
+      "phone": "+91 98765 43210",
+      "reachedOutBy": {
+        "email": "aman@agency.com",
+        "name": "Aman Sharma",
+        "date": "2026-11-25T10:00:00.000Z"
+      },
+      "fixedRatePerReel": 2500,
+      "upiId": "rohit.travel@oksbi",
+      "qrCodeUrl": null,
+      "notes": "Rajasthan travel series",
+      "createdAt": "2026-11-25T10:00:00.000Z"
+    },
+    {
+      "id": "creator_2",
+      "instaHandle": "priya_fashion_style",
+      "phone": "+91 91234 56789",
+      "reachedOutBy": {
+        "email": "neha@agency.com",
+        "name": "Neha Patel",
+        "date": "2026-11-26T14:30:00.000Z"
+      },
+      "fixedRatePerReel": 3000,
+      "upiId": "priya.fashion@okhdfcbank",
+      "qrCodeUrl": null,
+      "notes": "Winter collection try-on",
+      "createdAt": "2026-11-26T14:30:00.000Z"
+    },
+    {
+      "id": "creator_3",
+      "instaHandle": "desi_foodie_chef",
+      "phone": "+91 99887 76655",
+      "reachedOutBy": {
+        "email": "aman@agency.com",
+        "name": "Aman Sharma",
+        "date": "2026-11-27T11:15:00.000Z"
+      },
+      "fixedRatePerReel": 1800,
+      "upiId": "chef.rahul@paytm",
+      "qrCodeUrl": null,
+      "notes": "Street food review collaboration",
+      "createdAt": "2026-11-27T11:15:00.000Z"
+    }
+  ],
+  "reels": [
+    {
+      "id": "reel_101",
+      "creatorId": "creator_1",
+      "instaHandle": "travel_with_rohit",
+      "reelNumber": 1,
+      "reelUrl": "https://www.instagram.com/reel/C8_demo_1/",
+      "viewsCount": 105000,
+      "viewsLastUpdatedAt": "2026-11-28T12:42:39.720Z",
+      "viewsUpdatedBy": "Creator (@travel_with_rohit)",
+      "amount": 2500,
+      "upiId": "rohit.travel@oksbi",
+      "qrCodeUrl": null,
+      "status": "paid",
+      "paidAt": "2026-11-28T12:37:56.762Z",
+      "paidBy": "Manager (harsh.gupta@houseofedtech.in)",
+      "transactionRef": "",
+      "addedBy": "Aman Sharma",
+      "notes": "Reel #1: Jodhpur Fort vlog",
+      "createdAt": "2026-11-28T10:30:00.000Z"
+    },
+    {
+      "id": "reel_102",
+      "creatorId": "creator_2",
+      "instaHandle": "priya_fashion_style",
+      "reelNumber": 1,
+      "reelUrl": "https://www.instagram.com/reel/C8_demo_2/",
+      "viewsCount": 140000,
+      "viewsLastUpdatedAt": "2026-11-27T16:30:00.000Z",
+      "viewsUpdatedBy": "Neha Patel",
+      "amount": 3000,
+      "upiId": "priya.fashion@okhdfcbank",
+      "qrCodeUrl": null,
+      "status": "paid",
+      "paidAt": "2026-11-28T09:15:00.000Z",
+      "paidBy": "Vikram Malhotra (Manager)",
+      "transactionRef": "UTR-4829104928",
+      "addedBy": "Neha Patel",
+      "notes": "Reel #1: Winter collection try-on haul",
+      "createdAt": "2026-11-27T16:30:00.000Z"
+    },
+    {
+      "id": "reel_103",
+      "creatorId": "creator_2",
+      "instaHandle": "priya_fashion_style",
+      "reelNumber": 2,
+      "reelUrl": "https://www.instagram.com/reel/C8_demo_2b/",
+      "viewsCount": 62000,
+      "viewsLastUpdatedAt": "2026-11-28T14:00:00.000Z",
+      "viewsUpdatedBy": "Neha Patel",
+      "amount": 3000,
+      "upiId": "priya.fashion@okhdfcbank",
+      "qrCodeUrl": null,
+      "status": "pending",
+      "paidAt": null,
+      "paidBy": null,
+      "transactionRef": "",
+      "addedBy": "Neha Patel",
+      "notes": "Reel #2: GRWM party outfit styling",
+      "createdAt": "2026-11-28T14:00:00.000Z"
+    },
+    {
+      "id": "reel_104",
+      "creatorId": "creator_3",
+      "instaHandle": "desi_foodie_chef",
+      "reelNumber": 1,
+      "reelUrl": "https://www.instagram.com/reel/C8_demo_3/",
+      "viewsCount": 54000,
+      "viewsLastUpdatedAt": "2026-11-28T12:45:00.000Z",
+      "viewsUpdatedBy": "Aman Sharma",
+      "amount": 1800,
+      "upiId": "chef.rahul@paytm",
+      "qrCodeUrl": null,
+      "status": "paid",
+      "paidAt": "2026-11-28T12:34:16.014Z",
+      "paidBy": "Manager (manager@agency.com)",
+      "transactionRef": "",
+      "addedBy": "Aman Sharma",
+      "notes": "Reel #1: Old Delhi street food review",
+      "createdAt": "2026-11-28T12:45:00.000Z"
+    }
+  ]
+}
