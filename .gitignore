@@ -4,3 +4,6 @@ node_modules/
 
 # Team passwords (hashed) - never commit
 team-logins.json
+
+.vercel
+.env*
