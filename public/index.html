@@ -449,7 +449,7 @@
               name="instaHandle" 
               id="inputFastHandle" 
               required 
-              oninput="checkDuplicateCreator(this.value)"
+              oninput="checkDuplicateCreator()"
               placeholder="e.g. rohit_vlogs" 
               class="w-full pl-8 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none transition"
             >
@@ -473,6 +473,7 @@
               type="tel" 
               name="phone" 
               required
+              oninput="checkDuplicateCreator()"
               placeholder="e.g. +91 98765 43210" 
               class="w-full pl-8 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
             >
@@ -489,6 +490,7 @@
               name="channelLink"
               id="inputFastChannel"
               required
+              oninput="checkDuplicateCreator()"
               placeholder="e.g. https://www.youtube.com/@channelname"
               class="w-full pl-8 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
             >
@@ -1377,7 +1379,7 @@
     function openFastCreatorModal() {
       document.getElementById('fastCreatorModal').classList.remove('hidden');
       document.getElementById('fastModalUserTag').innerText = currentUser.name || currentUser.email;
-      checkDuplicateCreator('');
+      checkDuplicateCreator();
       setTimeout(() => document.getElementById('inputFastHandle').focus(), 100);
     }
 
@@ -1387,41 +1389,60 @@
       checkDuplicateCreator('');
     }
 
-    function checkDuplicateCreator(val) {
-      const clean = (val || '').trim().replace(/^@+/, '').toLowerCase();
+    // Same cleaning rules as the server, so the warning shows while typing
+    function normalizeHandle(value) {
+      let v = String(value || '').trim();
+      const fromUrl = v.match(/instagram\.com\/([^/?#\s]+)/i);
+      if (fromUrl) v = fromUrl[1];
+      return v.replace(/^@+/, '').replace(/[/\s]+$/, '').toLowerCase();
+    }
+    function normalizePhone(value) {
+      let digits = String(value || '').replace(/\D/g, '');
+      if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+      if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+      return digits;
+    }
+    function normalizeChannel(value) {
+      return String(value || '').trim().toLowerCase()
+        .replace(/^https?:\/\//, '')
+        .replace(/^(www\.|m\.)/, '')
+        .replace(/[?#].*$/, '')
+        .replace(/\/+$/, '');
+    }
+
+    // Checks handle, mobile number and channel link against every creator in the sheet
+    function checkDuplicateCreator() {
+      const handleEl = document.getElementById('inputFastHandle');
+      const phoneEl = document.querySelector('#fastCreatorForm input[name="phone"]');
+      const channelEl = document.getElementById('inputFastChannel');
       const warningBox = document.getElementById('fastDuplicateWarning');
       const warningText = document.getElementById('fastDuplicateText');
-      const inputEl = document.getElementById('inputFastHandle');
       const submitBtn = document.getElementById('submitFastBtn');
 
-      if (!clean) {
-        warningBox.classList.add('hidden');
-        inputEl.classList.remove('border-rose-500');
-        submitBtn.disabled = false;
-        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-        isDuplicateCreator = false;
-        return;
+      const h = normalizeHandle(handleEl.value);
+      const p = normalizePhone(phoneEl.value);
+      const ch = normalizeChannel(channelEl.value);
+
+      let match = null, field = null, fieldEl = null;
+      for (const c of allCreators) {
+        if (h && normalizeHandle(c.instaHandle) === h) { match = c; field = 'Instagram handle'; fieldEl = handleEl; break; }
+        if (p.length >= 7 && normalizePhone(c.phone) === p) { match = c; field = 'mobile number'; fieldEl = phoneEl; break; }
+        if (ch && normalizeChannel(c.channelLink) === ch) { match = c; field = 'channel link'; fieldEl = channelEl; break; }
       }
 
-      const match = allCreators.find(c => (c.instaHandle || '').toLowerCase() === clean);
+      [handleEl, phoneEl, channelEl].forEach(el => el.classList.remove('border-rose-500'));
+      isDuplicateCreator = !!match;
+      warningBox.classList.toggle('hidden', !match);
+      submitBtn.disabled = !!match;
+      submitBtn.classList.toggle('opacity-50', !!match);
+      submitBtn.classList.toggle('cursor-not-allowed', !!match);
 
       if (match) {
-        isDuplicateCreator = true;
-        warningBox.classList.remove('hidden');
+        fieldEl.classList.add('border-rose-500');
         const reachedBy = match.reachedOutBy ? match.reachedOutBy.name : 'team member';
-        warningText.innerHTML = `Creator <b>@${match.instaHandle}</b> is already in the sheet!<br>
-          <span class="inline-block mt-0.5">• POC: <b>${reachedBy}</b></span><br>
-          Duplicates are not allowed. You can use "+ Add Reel" for this creator directly.`;
-        
-        inputEl.classList.add('border-rose-500');
-        submitBtn.disabled = true;
-        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-      } else {
-        isDuplicateCreator = false;
-        warningBox.classList.add('hidden');
-        inputEl.classList.remove('border-rose-500');
-        submitBtn.disabled = false;
-        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        warningText.innerHTML = `<b>@${escapeHtml(match.instaHandle)}</b> already has this ${field}.<br>
+          <span class="inline-block mt-0.5">• POC: <b>${escapeHtml(reachedBy)}</b></span><br>
+          Duplicates are not allowed. The creator adds new reels from their Creator Portal.`;
       }
     }
 

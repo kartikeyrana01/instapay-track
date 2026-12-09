@@ -98,6 +98,54 @@ function readBankDetails(body, current = {}) {
   return { bank };
 }
 
+// ---------- Duplicate creator protection ----------
+// The same creator can be typed in many ways, so compare cleaned-up values.
+
+// "@Rohit_Vlogs", "instagram.com/rohit_vlogs/?igsh=..." -> "rohit_vlogs"
+function normalizeHandle(value) {
+  let v = String(value || '').trim();
+  const fromUrl = v.match(/instagram\.com\/([^/?#\s]+)/i);
+  if (fromUrl) v = fromUrl[1];
+  return v.replace(/^@+/, '').replace(/[/\s]+$/, '').toLowerCase();
+}
+
+// "+91 98765-43210", "09876543210", "9876543210" -> "9876543210"
+function normalizePhone(value) {
+  let digits = String(value || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+  return digits;
+}
+
+// "https://www.youtube.com/@Name/" and "http://m.youtube.com/@name" -> "youtube.com/@name"
+function normalizeChannel(value) {
+  return String(value || '').trim().toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^(www\.|m\.)/, '')
+    .replace(/[?#].*$/, '')
+    .replace(/\/+$/, '');
+}
+
+// Returns a message if another creator already has this handle, phone or channel
+function findDuplicateCreator(db, { handle, phone, channelLink }, excludeId = null) {
+  const h = handle !== undefined ? normalizeHandle(handle) : '';
+  const p = phone !== undefined ? normalizePhone(phone) : '';
+  const ch = channelLink !== undefined ? normalizeChannel(channelLink) : '';
+
+  for (const c of db.creators) {
+    if (c.id === excludeId) continue;
+    let field = null;
+    if (h && normalizeHandle(c.instaHandle) === h) field = 'Instagram handle';
+    else if (p.length >= 7 && normalizePhone(c.phone) === p) field = 'mobile number';
+    else if (ch && normalizeChannel(c.channelLink) === ch) field = 'channel link';
+    if (field) {
+      const poc = c.reachedOutBy ? c.reachedOutBy.name : 'someone in the team';
+      return `This creator is already in the sheet: @${c.instaHandle} has the same ${field}. POC: ${poc}. Duplicates are not allowed.`;
+    }
+  }
+  return null;
+}
+
 function getManagerEmail(db) {
   return ((db.config && db.config.managerEmail) || '').trim().toLowerCase();
 }
@@ -301,17 +349,20 @@ app.post('/api/creators', ah(async (req, res) => {
       return res.status(400).json({ success: false, message: 'Per video payout must be more than 0.' });
     }
 
-    const cleanHandle = instaHandle.trim().replace(/^@+/, '').toLowerCase();
+    const cleanHandle = normalizeHandle(instaHandle);
+    if (!/^[a-z0-9._]{1,30}$/.test(cleanHandle)) {
+      return res.status(400).json({ success: false, message: 'Instagram handle can only have letters, numbers, dots and underscores (max 30).' });
+    }
+    if (normalizePhone(phone).length < 7) {
+      return res.status(400).json({ success: false, message: 'Please enter a valid mobile number.' });
+    }
+
     const db = await store.loadAll();
 
-    // Check duplicate handle
-    const existing = db.creators.find(c => (c.instaHandle || '').toLowerCase() === cleanHandle);
-    if (existing) {
-      const reachedPerson = existing.reachedOutBy ? `${existing.reachedOutBy.name} (${existing.reachedOutBy.email})` : 'someone in team';
-      return res.status(400).json({
-        success: false,
-        message: `Creator @${cleanHandle} is already in the sheet! POC: ${reachedPerson}. Duplicates are not allowed.`
-      });
+    // Same handle, same mobile number or same channel = same creator
+    const duplicate = findDuplicateCreator(db, { handle: cleanHandle, phone, channelLink: cleanChannelLink });
+    if (duplicate) {
+      return res.status(409).json({ success: false, message: duplicate });
     }
 
     const me = teamUser(req, db);
@@ -335,7 +386,15 @@ app.post('/api/creators', ah(async (req, res) => {
       createdAt: new Date().toISOString()
     };
 
-    await store.insertCreator(newCreator);
+    try {
+      await store.insertCreator(newCreator);
+    } catch (err) {
+      // Two people added the same handle at the same moment: the database keeps only one
+      if (err && err.code === 11000) {
+        return res.status(409).json({ success: false, message: `Creator @${cleanHandle} was just added by someone else. Duplicates are not allowed.` });
+      }
+      throw err;
+    }
 
     res.status(201).json({
       success: true,
@@ -359,6 +418,13 @@ app.patch('/api/creators/:id/deal', upload.single('qrImage'), ah(async (req, res
   if (!creator) {
     return res.status(404).json({ success: false, message: 'Creator not found.' });
   }
+
+  // Changing phone or channel must not make this creator a copy of another one
+  const duplicate = findDuplicateCreator(db, {
+    phone: phone !== undefined && phone.trim() && normalizePhone(phone) !== normalizePhone(creator.phone) ? phone : undefined,
+    channelLink: channelLink !== undefined && channelLink.trim() && normalizeChannel(channelLink) !== normalizeChannel(creator.channelLink) ? channelLink : undefined
+  }, creator.id);
+  if (duplicate) return res.status(409).json({ success: false, message: duplicate });
 
   if (fixedRatePerReel !== undefined) creator.fixedRatePerReel = parseFloat(fixedRatePerReel) || 0;
   if (upiId !== undefined) creator.upiId = upiId.trim();
