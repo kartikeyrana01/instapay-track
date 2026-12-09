@@ -747,6 +747,95 @@ app.get('/api/team-stats', ah(async (req, res) => {
   res.json({ success: true, isManager: me.isManager, data: rows });
 }));
 
+// ---------- INVOICES ----------
+// Invoice data for one creator (?creatorId=) or all creators.
+// Optional filters: status=all|pending|paid, from=YYYY-MM-DD, to=YYYY-MM-DD (reel added date).
+app.get('/api/invoices', ah(async (req, res) => {
+  const { creatorId, status = 'all', from, to } = req.query;
+  const db = await store.loadAll();
+
+  const fromTime = from ? new Date(from + 'T00:00:00').getTime() : null;
+  const toTime = to ? new Date(to + 'T23:59:59.999').getTime() : null;
+  const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+
+  let creators = db.creators;
+  if (creatorId) {
+    creators = creators.filter(c => c.id === creatorId);
+    if (!creators.length) return res.status(404).json({ success: false, message: 'Creator not found.' });
+  }
+
+  const invoices = creators.map(c => {
+    const items = db.reels
+      .filter(r => r.creatorId === c.id)
+      .filter(r => status === 'all' || r.status === status)
+      .filter(r => {
+        const t = new Date(r.createdAt).getTime();
+        return (fromTime === null || t >= fromTime) && (toTime === null || t <= toTime);
+      })
+      .sort((a, b) => (a.reelNumber || 0) - (b.reelNumber || 0))
+      .map(r => ({
+        reelNumber: r.reelNumber || 1,
+        reelUrl: r.reelUrl || '',
+        createdAt: r.createdAt,
+        viewsCount: Number(r.viewsCount) || 0,
+        amount: Number(r.amount) || 0,
+        status: r.status,
+        paidAt: r.paidAt || null,
+        transactionRef: r.transactionRef || ''
+      }));
+
+    const sum = (list) => list.reduce((t, r) => t + r.amount, 0);
+    const paid = sum(items.filter(r => r.status === 'paid'));
+    const total = sum(items);
+
+    return {
+      invoiceNo: `INV-${today}-${c.instaHandle.toUpperCase()}`,
+      creator: {
+        id: c.id,
+        instaHandle: c.instaHandle,
+        phone: c.phone || '',
+        channelLink: c.channelLink || '',
+        perVideo: Number(c.fixedRatePerReel) || 0,
+        contractAmount: c.contractAmount ?? null,
+        contractVideos: c.contractVideos ?? null,
+        contractNotes: c.contractNotes || '',
+        upiId: c.upiId || '',
+        bank: c.bank || null,
+        poc: c.reachedOutBy ? c.reachedOutBy.name : ''
+      },
+      items,
+      totals: { total, paid, due: total - paid }
+    };
+  }).filter(inv => creatorId || inv.items.length > 0); // "all" skips creators with nothing to bill
+
+  res.json({
+    success: true,
+    generatedAt: new Date().toISOString(),
+    billing: db.config.billing,
+    canEditBilling: teamUser(req, db).isManager,
+    invoices
+  });
+}));
+
+// "Bill To" company details printed on every invoice (Manager only)
+app.post('/api/config/billing', ah(async (req, res) => {
+  const db = await store.loadAll();
+  if (!teamUser(req, db).isManager) {
+    return res.status(403).json({ success: false, message: 'Only the Manager can change billing details.' });
+  }
+  const pick = (k, max) => String(req.body[k] || '').trim().slice(0, max);
+  const billing = {
+    name: pick('name', 120),
+    address: pick('address', 400),
+    gstin: pick('gstin', 20).toUpperCase(),
+    email: pick('email', 120),
+    phone: pick('phone', 30)
+  };
+  if (!billing.name) return res.status(400).json({ success: false, message: 'Company name is required.' });
+  await store.setBilling(billing);
+  res.json({ success: true, message: 'Billing details saved.', billing });
+}));
+
 // Delete reel
 app.delete('/api/reels/:id', ah(async (req, res) => {
   const { id } = req.params;

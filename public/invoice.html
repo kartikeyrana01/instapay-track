@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoices | InstaPay Track</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .insta-gradient-bg { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+    .invoice { max-width: 820px; }
+    @page { size: A4; margin: 12mm; }
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .invoice { box-shadow: none !important; border: 0 !important; margin: 0 !important; max-width: none; padding: 0 !important; }
+      .invoice + .invoice { break-before: page; page-break-before: always; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
+
+  <!-- TOOLBAR (not printed) -->
+  <div class="no-print bg-white border-b border-slate-200 sm:sticky top-0 z-20 shadow-xs">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center gap-2 justify-between">
+      <div class="flex items-center gap-2">
+        <a href="/" class="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg" title="Back to dashboard" aria-label="Back to dashboard">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <h1 class="text-base font-black text-slate-900">Invoices</h1>
+        <span id="invoiceCount" class="text-xs text-slate-500"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="billingBtn" onclick="toggleBilling()" class="hidden px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">
+          <i class="fa-solid fa-building"></i> Billing details
+        </button>
+        <button onclick="window.print()" class="px-3.5 py-1.5 text-xs font-bold text-white insta-gradient-bg rounded-lg shadow-sm hover:opacity-95">
+          <i class="fa-solid fa-file-pdf"></i> Save as PDF / Print
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <form onsubmit="applyFilters(event)" class="max-w-5xl mx-auto px-4 pb-3 flex flex-wrap items-end gap-2 text-xs">
+      <label class="flex flex-col gap-1">
+        <span class="font-bold text-slate-600 uppercase tracking-wider text-[10px]">Reels</span>
+        <select id="fStatus" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white">
+          <option value="all">All reels</option>
+          <option value="pending">Pending only (to pay)</option>
+          <option value="paid">Paid only</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-bold text-slate-600 uppercase tracking-wider text-[10px]">Reel added from</span>
+        <input type="date" id="fFrom" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white">
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-bold text-slate-600 uppercase tracking-wider text-[10px]">To</span>
+        <input type="date" id="fTo" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white">
+      </label>
+      <button type="submit" class="px-3 py-1.5 font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-700">Apply</button>
+      <button type="button" onclick="clearFilters()" class="px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Clear</button>
+    </form>
+
+    <!-- Billing details form (Manager only) -->
+    <form id="billingForm" onsubmit="saveBilling(event)" class="hidden max-w-5xl mx-auto px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+      <p class="sm:col-span-2 text-xs text-slate-500">These "Bill To" details are printed on every invoice.</p>
+      <input id="bName" required placeholder="Company name *" aria-label="Company name" class="px-3 py-2 border border-slate-300 rounded-lg">
+      <input id="bGstin" placeholder="GSTIN (optional)" aria-label="GSTIN" class="px-3 py-2 border border-slate-300 rounded-lg uppercase">
+      <textarea id="bAddress" rows="2" placeholder="Address" aria-label="Address" class="sm:col-span-2 px-3 py-2 border border-slate-300 rounded-lg"></textarea>
+      <input id="bEmail" type="email" placeholder="Email" aria-label="Email" class="px-3 py-2 border border-slate-300 rounded-lg">
+      <input id="bPhone" placeholder="Phone" aria-label="Phone" class="px-3 py-2 border border-slate-300 rounded-lg">
+      <div class="sm:col-span-2 flex gap-2">
+        <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Save billing details</button>
+        <button type="button" onclick="toggleBilling()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <main id="invoices" class="px-3 sm:px-4 py-6 space-y-6">
+    <p class="text-center text-sm text-slate-500 py-10">Loading invoices...</p>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    let billing = null;
+
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const inr = (n) => '₹ ' + Number(n || 0).toLocaleString('en-IN');
+    // "https://www.instagram.com/reel/ABC/?igsh=x" -> "instagram.com/reel/ABC"
+    const shortUrl = (u) => String(u || '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+    const day = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+
+    document.getElementById('fStatus').value = params.get('status') || 'all';
+    document.getElementById('fFrom').value = params.get('from') || '';
+    document.getElementById('fTo').value = params.get('to') || '';
+
+    function applyFilters(e) {
+      e.preventDefault();
+      const p = new URLSearchParams();
+      if (params.get('creator')) p.set('creator', params.get('creator'));
+      const status = document.getElementById('fStatus').value;
+      const from = document.getElementById('fFrom').value;
+      const to = document.getElementById('fTo').value;
+      if (status !== 'all') p.set('status', status);
+      if (from) p.set('from', from);
+      if (to) p.set('to', to);
+      location.search = p.toString();
+    }
+
+    function clearFilters() {
+      location.search = params.get('creator') ? 'creator=' + encodeURIComponent(params.get('creator')) : '';
+    }
+
+    function toggleBilling() {
+      const form = document.getElementById('billingForm');
+      form.classList.toggle('hidden');
+      const b = billing || {};
+      document.getElementById('bName').value = b.name || '';
+      document.getElementById('bGstin').value = b.gstin || '';
+      document.getElementById('bAddress').value = b.address || '';
+      document.getElementById('bEmail').value = b.email || '';
+      document.getElementById('bPhone').value = b.phone || '';
+    }
+
+    async function saveBilling(e) {
+      e.preventDefault();
+      const body = {
+        name: document.getElementById('bName').value,
+        gstin: document.getElementById('bGstin').value,
+        address: document.getElementById('bAddress').value,
+        email: document.getElementById('bEmail').value,
+        phone: document.getElementById('bPhone').value
+      };
+      const res = await fetch('/api/config/billing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const json = await res.json();
+      if (!json.success) return alert('❌ ' + json.message);
+      document.getElementById('billingForm').classList.add('hidden');
+      loadInvoices();
+    }
+
+    function billToHtml(canEdit) {
+      if (!billing || !billing.name) {
+        return `<p class="text-sm text-slate-400 italic">Company details not added yet.</p>
+          ${canEdit ? '<p class="no-print text-[11px] text-indigo-600">Click "Billing details" above to add them.</p>' : '<p class="no-print text-[11px] text-slate-400">The Manager can add them.</p>'}`;
+      }
+      return `<p class="font-bold text-slate-900">${esc(billing.name)}</p>
+        ${billing.address ? `<p class="text-sm text-slate-600 whitespace-pre-line">${esc(billing.address)}</p>` : ''}
+        ${billing.gstin ? `<p class="text-sm text-slate-600">GSTIN: ${esc(billing.gstin)}</p>` : ''}
+        ${billing.email ? `<p class="text-sm text-slate-600">${esc(billing.email)}</p>` : ''}
+        ${billing.phone ? `<p class="text-sm text-slate-600">${esc(billing.phone)}</p>` : ''}`;
+    }
+
+    function invoiceHtml(inv, generatedAt, canEdit) {
+      const c = inv.creator;
+      const bank = c.bank || {};
+      const hasBank = bank.accountNumber || bank.ifsc || bank.accountName;
+      const rows = inv.items.length ? inv.items.map((r, i) => `
+        <tr class="border-b border-slate-100">
+          <td class="py-2 pr-2 text-slate-500">${i + 1}</td>
+          <td class="py-2 pr-2">
+            <p class="font-semibold text-slate-900">Reel #${r.reelNumber}</p>
+            ${r.reelUrl ? `<a href="${esc(r.reelUrl)}" target="_blank" rel="noopener" class="text-[11px] text-indigo-600 break-all">${esc(shortUrl(r.reelUrl))}</a>` : ''}
+          </td>
+          <td class="py-2 pr-2 whitespace-nowrap">${day(r.createdAt)}</td>
+          <td class="py-2 pr-2 text-right">${r.viewsCount.toLocaleString('en-IN')}</td>
+          <td class="py-2 pr-2">
+            ${r.status === 'paid'
+              ? `<span class="text-emerald-700 font-bold">PAID</span><p class="text-[10px] text-slate-500">${day(r.paidAt)}${r.transactionRef ? ' • UTR ' + esc(r.transactionRef) : ''}</p>`
+              : '<span class="text-amber-700 font-bold">PENDING</span>'}
+          </td>
+          <td class="py-2 text-right font-semibold whitespace-nowrap">${inr(r.amount)}</td>
+        </tr>`).join('')
+        : '<tr><td colspan="6" class="py-6 text-center text-slate-400">No reels for this period.</td></tr>';
+
+      return `
+      <article class="invoice mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 text-sm">
+        <header class="flex flex-wrap justify-between gap-4 border-b-2 border-slate-900 pb-4">
+          <div>
+            <p class="text-3xl font-black tracking-tight text-slate-900">INVOICE</p>
+            <p class="text-xs text-slate-500 mt-1">Creator payout for Instagram reels</p>
+          </div>
+          <div class="text-right text-xs space-y-0.5">
+            <p><span class="text-slate-500">Invoice no:</span> <b>${esc(inv.invoiceNo)}</b></p>
+            <p><span class="text-slate-500">Date:</span> <b>${day(generatedAt)}</b></p>
+            ${params.get('from') || params.get('to') ? `<p><span class="text-slate-500">Period:</span> <b>${params.get('from') ? day(params.get('from')) : 'Start'} – ${params.get('to') ? day(params.get('to')) : 'Today'}</b></p>` : ''}
+          </div>
+        </header>
+
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-5 py-5">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">From (Creator)</p>
+            <p class="font-bold text-slate-900">${esc(bank.accountName || '@' + c.instaHandle)}</p>
+            <p class="text-sm text-slate-600">Instagram: @${esc(c.instaHandle)}</p>
+            ${c.phone ? `<p class="text-sm text-slate-600">Phone: ${esc(c.phone)}</p>` : ''}
+            ${c.channelLink ? `<p class="text-sm text-slate-600 break-all">Channel: ${esc(c.channelLink)}</p>` : ''}
+          </div>
+          <div class="sm:text-right">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Bill To</p>
+            ${billToHtml(canEdit)}
+          </div>
+        </section>
+
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[560px] text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-900 text-white text-[10px] uppercase tracking-wider">
+                <th class="py-2 px-2 rounded-l-lg">#</th>
+                <th class="py-2 px-2">Item</th>
+                <th class="py-2 px-2">Added on</th>
+                <th class="py-2 px-2 text-right">Views</th>
+                <th class="py-2 px-2">Status</th>
+                <th class="py-2 px-2 text-right rounded-r-lg">Amount</th>
+              </tr>
+            </thead>
+            <tbody class="[&_td]:px-2">${rows}</tbody>
+          </table>
+        </div>
+
+        <section class="flex flex-wrap justify-between gap-6 pt-5">
+          <div class="text-xs text-slate-600 space-y-1 min-w-[220px] flex-1">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Payment details</p>
+            ${c.upiId ? `<p>UPI: <b class="text-slate-900">${esc(c.upiId)}</b></p>` : ''}
+            ${hasBank ? `
+              ${bank.accountName ? `<p>Account name: <b class="text-slate-900">${esc(bank.accountName)}</b></p>` : ''}
+              ${bank.accountNumber ? `<p>Account no.: <b class="text-slate-900">${esc(bank.accountNumber)}</b></p>` : ''}
+              ${bank.ifsc ? `<p>IFSC: <b class="text-slate-900">${esc(bank.ifsc)}</b></p>` : ''}
+              ${bank.bankName ? `<p>Bank: <b class="text-slate-900">${esc(bank.bankName)}</b></p>` : ''}` : ''}
+            ${!c.upiId && !hasBank ? '<p class="italic text-slate-400">No UPI or bank details added yet.</p>' : ''}
+            <p class="pt-2">Rate: <b class="text-slate-900">${inr(c.perVideo)}</b> per video</p>
+            ${c.contractAmount ? `<p>Contract: <b class="text-slate-900">${inr(c.contractAmount)}</b>${c.contractVideos ? ` for ${c.contractVideos} videos` : ''}</p>` : ''}
+            ${c.contractNotes ? `<p>Terms: ${esc(c.contractNotes)}</p>` : ''}
+          </div>
+          <div class="w-full sm:w-64 text-sm">
+            <div class="flex justify-between py-1"><span class="text-slate-500">Total (${inv.items.length} reel${inv.items.length === 1 ? '' : 's'})</span><b>${inr(inv.totals.total)}</b></div>
+            <div class="flex justify-between py-1"><span class="text-slate-500">Paid</span><b class="text-emerald-700">− ${inr(inv.totals.paid)}</b></div>
+            <div class="flex justify-between py-2 mt-1 border-t-2 border-slate-900 text-base"><span class="font-bold">Balance due</span><b class="${inv.totals.due > 0 ? 'text-amber-700' : 'text-emerald-700'}">${inr(inv.totals.due)}</b></div>
+          </div>
+        </section>
+
+        <footer class="mt-6 pt-3 border-t border-slate-200 flex flex-wrap justify-between gap-2 text-[11px] text-slate-400">
+          <span>${c.poc ? 'POC: ' + esc(c.poc) : ''}</span>
+          <span>Computer-generated invoice by InstaPay Track.</span>
+        </footer>
+      </article>`;
+    }
+
+    async function loadInvoices() {
+      const q = new URLSearchParams();
+      if (params.get('creator')) q.set('creatorId', params.get('creator'));
+      ['status', 'from', 'to'].forEach(k => params.get(k) && q.set(k, params.get(k)));
+
+      const box = document.getElementById('invoices');
+      try {
+        const res = await fetch('/api/invoices?' + q.toString());
+        if (res.status === 401) { location.href = '/login'; return; }
+        const json = await res.json();
+        if (!json.success) { box.innerHTML = `<p class="text-center text-sm text-rose-600 py-10">${esc(json.message)}</p>`; return; }
+
+        billing = json.billing;
+        document.getElementById('billingBtn').classList.toggle('hidden', !json.canEditBilling);
+        document.getElementById('invoiceCount').innerText = `${json.invoices.length} invoice${json.invoices.length === 1 ? '' : 's'}`;
+        document.title = json.invoices.length === 1
+          ? `Invoice ${json.invoices[0].invoiceNo}`
+          : `Invoices ${new Date().toISOString().slice(0, 10)}`;
+
+        box.innerHTML = json.invoices.length
+          ? json.invoices.map(inv => invoiceHtml(inv, json.generatedAt, json.canEditBilling)).join('')
+          : '<p class="text-center text-sm text-slate-500 py-10">No creators have reels for these filters.</p>';
+      } catch (err) {
+        console.error(err);
+        box.innerHTML = '<p class="text-center text-sm text-rose-600 py-10">Could not load invoices. Please refresh.</p>';
+      }
+    }
+
+    loadInvoices();
+  </script>
+</body>
+</html>

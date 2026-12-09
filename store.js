@@ -1,7 +1,7 @@
 // MongoDB storage for InstaPay Track.
 //
 // Collections (database "instapay" from MONGODB_URI):
-//   config   - one document { _id: 'main', managerEmail }
+//   config   - one document { _id: 'main', managerEmail, billing }
 //   users    - team members who have logged in (name, role, lastLogin)
 //   creators - creator sheet (POC, channel link, payout, UPI...)
 //   reels    - reels and their payment status
@@ -54,7 +54,10 @@ async function loadAll() {
     db.collection('reels').find({}, NO_ID).toArray()
   ]);
   return {
-    config: { managerEmail: (config && config.managerEmail) || DEFAULT_MANAGER_EMAIL },
+    config: {
+      managerEmail: (config && config.managerEmail) || DEFAULT_MANAGER_EMAIL,
+      billing: (config && config.billing) || null // "Bill To" details printed on invoices
+    },
     users,
     creators,
     reels
@@ -67,6 +70,10 @@ async function setManagerEmail(email) {
   const users = await col('users');
   await users.updateMany({}, { $set: { role: 'outreach' } });
   await users.updateOne({ email }, { $set: { role: 'manager' } });
+}
+
+async function setBilling(billing) {
+  await (await col('config')).updateOne({ _id: 'main' }, { $set: { billing } }, { upsert: true });
 }
 
 // ---------- Users ----------
@@ -129,6 +136,7 @@ module.exports = {
   getDb,
   loadAll,
   setManagerEmail,
+  setBilling,
   upsertUser,
   findCreator,
   insertCreator,

@@ -318,6 +318,9 @@
               class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500"
             >
           </div>
+          <a href="/invoice.html" target="_blank" class="px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl shadow-xs shrink-0 inline-flex items-center gap-1.5" title="Invoices for all creators">
+            <i class="fa-solid fa-file-invoice"></i> All Invoices
+          </a>
           <button onclick="openFastCreatorModal()" class="px-3.5 py-1.5 text-xs font-bold text-white insta-gradient-bg rounded-xl shadow-xs shrink-0">
             + Add Creator
           </button>
@@ -378,6 +381,10 @@
 
       <div class="overflow-y-auto p-5 space-y-5">
         <div id="cdCards" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+
+        <a id="cdInvoiceBtn" href="#" target="_blank" class="w-full py-2.5 text-xs font-bold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-file-invoice"></i> Invoice (Save as PDF)
+        </a>
 
         <button id="cdPayAllBtn" onclick="payAllFromDetails()" class="hidden w-full py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition flex items-center justify-center gap-2"></button>
 
@@ -1191,6 +1198,9 @@
               <button onclick="openReelModalForCreator('${c.id}')" class="px-2.5 py-1 text-xs font-bold text-white insta-gradient-bg rounded-lg shadow-2xs hover:opacity-95 transition" title="Add Reel for this creator">
                 + Reel
               </button>
+              <a href="/invoice.html?creator=${c.id}" target="_blank" class="p-1 text-slate-400 hover:text-slate-700 rounded inline-block" title="Invoice" aria-label="Invoice for @${c.instaHandle}">
+                <i class="fa-solid fa-file-invoice text-xs"></i>
+              </a>
               <button onclick="openCreatorDealModal('${c.id}')" class="p-1 text-slate-400 hover:text-slate-700 rounded" title="Edit Deal & UPI">
                 <i class="fa-solid fa-pen-to-square text-xs"></i>
               </button>
@@ -1774,6 +1784,8 @@
         cards.push(card('Contract', 'Not set', 'Give a contract below', 'bg-slate-50 border-slate-200 text-slate-500'));
       }
       document.getElementById('cdCards').innerHTML = cards.join('');
+
+      document.getElementById('cdInvoiceBtn').href = '/invoice.html?creator=' + encodeURIComponent(c.id);
 
       // Pay all (manager)
       const payAll = document.getElementById('cdPayAllBtn');
