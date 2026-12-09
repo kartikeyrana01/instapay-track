@@ -67,7 +67,7 @@
 
           <!-- Quick Add Outreach Creator (Just Insta ID + Phone) -->
           <button onclick="openFastCreatorModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 bg-pink-50 hover:bg-pink-100 text-pink-700 rounded-lg border border-pink-200 transition">
-            <i class="fa-solid fa-user-plus"></i> New Outreach Entry
+            <i class="fa-solid fa-user-plus"></i> Add Creator
           </button>
 
           <!-- Add Reel Button -->
@@ -225,7 +225,7 @@
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <th class="py-3 px-4">Status & Manager Tick</th>
-              <th class="py-3 px-4">Creator & Reached Out By</th>
+              <th class="py-3 px-4">Creator & POC</th>
               <th class="py-3 px-4">Views (Update Anytime)</th>
               <th class="py-3 px-4">Reel Link</th>
               <th class="py-3 px-4">Payout Amount</th>
@@ -266,7 +266,7 @@
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
         <div>
           <h3 class="text-base font-bold text-slate-900">Creators Outreach Sheet</h3>
-          <p class="text-xs text-slate-500">Insta Handle + Mobile number entry, team member reachout assignment & deals</p>
+          <p class="text-xs text-slate-500">Each creator stays with the team member who added them (POC)</p>
         </div>
 
         <div class="flex items-center gap-3">
@@ -281,7 +281,7 @@
             >
           </div>
           <button onclick="openFastCreatorModal()" class="px-3.5 py-1.5 text-xs font-bold text-white insta-gradient-bg rounded-xl shadow-xs shrink-0">
-            + New Outreach Entry
+            + Add Creator
           </button>
         </div>
       </div>
@@ -294,8 +294,8 @@
               <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th class="py-3 px-4">Creator Instagram</th>
                 <th class="py-3 px-4">Mobile / Contact</th>
-                <th class="py-3 px-4">Reached Out By (Team)</th>
-                <th class="py-3 px-4">Deal Rate (₹/Reel)</th>
+                <th class="py-3 px-4">POC</th>
+                <th class="py-3 px-4">Per Video Payout</th>
                 <th class="py-3 px-4">Reels Metric</th>
                 <th class="py-3 px-4">Payment QR / UPI</th>
                 <th class="py-3 px-4 text-right">Actions</th>
@@ -324,8 +324,8 @@
             <i class="fa-solid fa-user-plus"></i>
           </div>
           <div>
-            <h3 class="text-base font-bold text-slate-900">New Outreach Entry</h3>
-            <p class="text-xs text-slate-500">Just enter the Instagram handle and mobile number</p>
+            <h3 class="text-base font-bold text-slate-900">Add New Creator</h3>
+            <p class="text-xs text-slate-500">Contract and payment details can be added later</p>
           </div>
         </div>
         <button onclick="closeFastCreatorModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition">
@@ -375,11 +375,44 @@
           </div>
         </div>
 
+        <!-- Channel Link -->
+        <div>
+          <label for="inputFastChannel" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Channel Link *</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"><i class="fa-solid fa-link"></i></span>
+            <input
+              type="url"
+              name="channelLink"
+              id="inputFastChannel"
+              required
+              placeholder="e.g. https://www.youtube.com/@channelname"
+              class="w-full pl-8 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none"
+            >
+          </div>
+        </div>
+
+        <!-- Per Video Payout -->
+        <div>
+          <label for="inputFastPayout" class="block text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Per Video Payout (₹) *</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-700 font-bold text-sm">₹</span>
+            <input
+              type="number"
+              name="perVideoPayout"
+              id="inputFastPayout"
+              required
+              min="1"
+              placeholder="e.g. 2500"
+              class="w-full pl-7 pr-3 py-2 text-sm font-bold text-emerald-900 bg-emerald-50/70 border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
+            >
+          </div>
+        </div>
+
         <!-- Auto-assignment info -->
         <div class="p-3 bg-pink-50/70 border border-pink-100 rounded-xl text-xs text-pink-800 flex items-center gap-2">
           <i class="fa-solid fa-user-check text-pink-600 text-sm shrink-0"></i>
           <div>
-            This creator will be listed under your name (<b id="fastModalUserTag">Aman</b>) automatically.
+            You (<b id="fastModalUserTag"></b>) will be the POC for this creator. This cannot be changed later.
           </div>
         </div>
 
@@ -388,7 +421,7 @@
             Cancel
           </button>
           <button type="submit" id="submitFastBtn" class="px-5 py-2 text-xs font-bold text-white insta-gradient-bg rounded-xl shadow-md hover:opacity-95 transition">
-            Add to Outreach Sheet
+            Add Creator
           </button>
         </div>
 
@@ -485,7 +518,7 @@
           <div class="w-7 h-7 rounded-lg insta-gradient-bg flex items-center justify-center text-white text-xs">
             <i class="fa-solid fa-handshake"></i>
           </div>
-          <h3 class="text-sm font-bold text-slate-900">Set Creator Deal & Payment Info</h3>
+          <h3 class="text-sm font-bold text-slate-900">Creator Deal & Payment Details</h3>
         </div>
         <button onclick="closeCreatorDealModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition">
           <i class="fa-solid fa-xmark"></i>
@@ -497,11 +530,11 @@
 
         <div>
           <span class="text-xs text-pink-600 font-bold" id="dealCreatorHandle">@handle</span>
-          <p class="text-[11px] text-slate-500">Once the deal with the creator is final, save the deal terms and UPI here.</p>
+          <p class="text-[11px] text-slate-500">Add the contract and payment details whenever they are final.</p>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Agreed Payment (₹/Reel) *</label>
+          <label class="block text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Per Video Payout (₹) *</label>
           <div class="relative">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-700 font-bold text-sm">₹</span>
             <input 
@@ -513,6 +546,16 @@
               class="w-full pl-7 pr-3 py-2 text-sm font-bold text-emerald-900 bg-emerald-50/70 border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
             >
           </div>
+        </div>
+
+        <div>
+          <label for="dealContractAmount" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Total Contract Amount (₹)</label>
+          <input type="number" name="contractAmount" id="dealContractAmount" min="0" placeholder="Add later when the contract is final" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none">
+        </div>
+
+        <div>
+          <label for="dealChannelLink" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Channel Link</label>
+          <input type="url" name="channelLink" id="dealChannelLink" placeholder="https://www.youtube.com/@channelname" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none">
         </div>
 
         <div>
@@ -549,7 +592,7 @@
 
         <div class="pt-2 flex gap-2">
           <button type="button" onclick="closeCreatorDealModal()" class="flex-1 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
-          <button type="submit" class="flex-1 py-2 text-xs font-bold text-white insta-gradient-bg rounded-xl shadow-xs">Save Deal Terms</button>
+          <button type="submit" class="flex-1 py-2 text-xs font-bold text-white insta-gradient-bg rounded-xl shadow-xs">Save Details</button>
         </div>
 
       </form>
@@ -694,7 +737,7 @@
             <i class="fa-brands fa-instagram"></i>
             <span id="qrModalHandle">@creator</span>
           </div>
-          <p class="text-xs text-slate-500" id="qrModalReachedTag">Outreach: Aman</p>
+          <p class="text-xs text-slate-500" id="qrModalReachedTag">POC: -</p>
           <h2 class="text-3xl font-black text-slate-900 mt-1" id="qrModalAmount">₹ 0</h2>
           <p class="text-xs text-slate-500" id="qrModalViews">0 views recorded</p>
         </div>
@@ -929,14 +972,14 @@
     function renderCreatorsTable(creators) {
       const tbody = document.getElementById('creatorsTableBody');
       if (!creators || creators.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No creators in outreach sheet. Click "+ New Outreach Entry" to add.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No creators yet. Click "+ Add Creator" to add one.</td></tr>';
         return;
       }
 
       tbody.innerHTML = creators.map(c => {
         const cleanPhone = (c.phone || '').replace(/\D/g, '');
         const waLink = cleanPhone ? `https://wa.me/${cleanPhone}` : null;
-        const reachedName = c.reachedOutBy ? c.reachedOutBy.name : 'Not assigned';
+        const reachedName = c.reachedOutBy ? c.reachedOutBy.name : 'Unknown';
         const reachedEmail = c.reachedOutBy ? c.reachedOutBy.email : '';
         const isCurrentAssignee = c.reachedOutBy && c.reachedOutBy.email === currentUser.email;
 
@@ -950,6 +993,12 @@
                 @${c.instaHandle}
                 <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-400"></i>
               </a>
+              ${c.channelLink ? `
+                <a href="${c.channelLink}" target="_blank" rel="noopener" class="mt-1 text-[11px] font-semibold text-indigo-600 hover:underline flex items-center gap-1 truncate max-w-[180px]" title="${c.channelLink}">
+                  <i class="fa-solid fa-link text-[9px]"></i> Channel
+                </a>
+              ` : ''}
+              ${c.contractAmount ? `<div class="text-[10px] text-slate-500 mt-0.5">Contract: ₹ ${Number(c.contractAmount).toLocaleString('en-IN')}</div>` : ''}
             </td>
 
             <!-- Contact -->
@@ -961,30 +1010,23 @@
               ` : `<span class="text-xs text-slate-600">${c.phone}</span>`}
             </td>
 
-            <!-- Reached Out By (With Claim / Re-assign button) -->
+            <!-- POC: whoever added the creator (fixed) -->
             <td class="py-3.5 px-4">
-              <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
-                  isCurrentAssignee ? 'bg-pink-100 text-pink-800' : 'bg-slate-100 text-slate-700'
-                }">
-                  <i class="fa-solid fa-user-check text-[10px]"></i> ${reachedName}
-                </span>
-                ${!isCurrentAssignee ? `
-                  <button onclick="claimCreator('${c.id}', '${c.instaHandle}')" class="text-[10px] font-semibold text-indigo-600 hover:underline" title="Claim creator as reached out by you">
-                    I Reached Out
-                  </button>
-                ` : ''}
-              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
+                isCurrentAssignee ? 'bg-pink-100 text-pink-800' : 'bg-slate-100 text-slate-700'
+              }">
+                <i class="fa-solid fa-user-check text-[10px]"></i> ${reachedName}
+              </span>
               <div class="text-[10px] text-slate-400 mt-0.5 truncate max-w-[130px]">${reachedEmail}</div>
             </td>
 
             <!-- Deal Rate -->
             <td class="py-3.5 px-4">
               ${c.fixedRatePerReel > 0 ? `
-                <div class="font-black text-emerald-700 text-sm">₹ ${Number(c.fixedRatePerReel).toLocaleString('en-IN')}<span class="text-[10px] font-normal text-slate-500">/reel</span></div>
+                <div class="font-black text-emerald-700 text-sm">₹ ${Number(c.fixedRatePerReel).toLocaleString('en-IN')}<span class="text-[10px] font-normal text-slate-500">/video</span></div>
               ` : `
                 <button onclick="openCreatorDealModal('${c.id}')" class="text-[11px] font-bold text-amber-600 hover:underline flex items-center gap-1">
-                  <i class="fa-solid fa-circle-plus"></i> Set Deal Rate
+                  <i class="fa-solid fa-circle-plus"></i> Set Payout
                 </button>
               `}
             </td>
@@ -1035,31 +1077,10 @@
       select.innerHTML = '<option value="">-- Choose Creator --</option>' +
         creators.map(c => `
           <option value="${c.id}" data-rate="${c.fixedRatePerReel}">
-            @${c.instaHandle} (Reached by: ${c.reachedOutBy ? c.reachedOutBy.name : 'Team'}) - ₹${c.fixedRatePerReel || 0}/reel
+            @${c.instaHandle} (POC: ${c.reachedOutBy ? c.reachedOutBy.name : 'Team'}) - ₹${c.fixedRatePerReel || 0}/video
           </option>
         `).join('');
       if (currentVal) select.value = currentVal;
-    }
-
-    // Claim Creator
-    async function claimCreator(creatorId, handle) {
-      try {
-        const res = await fetch(`/api/creators/${creatorId}/reachout`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            userEmail: currentUser.email,
-            userName: currentUser.name
-          })
-        });
-        const json = await res.json();
-        if (json.success) {
-          showToast(`Marked @${handle} as reached out by ${currentUser.name}!`, 'success');
-          loadAllData();
-        }
-      } catch (e) {
-        console.error('Claim error:', e);
-      }
     }
 
     // ================= REELS TABLE =================
@@ -1153,7 +1174,7 @@
                   <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-400"></i>
                 </a>
                 <div class="text-[11px] text-slate-500">
-                  Reached by: <b class="text-slate-700">${reachedName}</b>
+                  POC: <b class="text-slate-700">${reachedName}</b>
                 </div>
               </div>
             </td>
@@ -1258,7 +1279,7 @@
         warningBox.classList.remove('hidden');
         const reachedBy = match.reachedOutBy ? match.reachedOutBy.name : 'team member';
         warningText.innerHTML = `Creator <b>@${match.instaHandle}</b> is already in the sheet!<br>
-          <span class="inline-block mt-0.5">• Reached Out By: <b>${reachedBy}</b></span><br>
+          <span class="inline-block mt-0.5">• POC: <b>${reachedBy}</b></span><br>
           Duplicates are not allowed. You can use "+ Add Reel" for this creator directly.`;
         
         inputEl.classList.add('border-rose-500');
@@ -1282,6 +1303,8 @@
 
       const handle = document.getElementById('inputFastHandle').value;
       const phone = document.querySelector('#fastCreatorForm input[name="phone"]').value;
+      const channelLink = document.getElementById('inputFastChannel').value;
+      const perVideoPayout = document.getElementById('inputFastPayout').value;
       const submitBtn = document.getElementById('submitFastBtn');
 
       submitBtn.disabled = true;
@@ -1294,13 +1317,13 @@
           body: JSON.stringify({
             instaHandle: handle,
             phone: phone,
-            userEmail: currentUser.email,
-            userName: currentUser.name
+            channelLink: channelLink,
+            perVideoPayout: perVideoPayout
           })
         });
         const json = await res.json();
         if (json.success) {
-          showToast(`Creator @${json.data.instaHandle} added to sheet by ${currentUser.name}!`, 'success');
+          showToast(`Creator @${json.data.instaHandle} added. POC: ${currentUser.name}`, 'success');
           closeFastCreatorModal();
           switchView('creators');
           await loadAllData();
@@ -1311,7 +1334,7 @@
         console.error('Submit error:', err);
       } finally {
         submitBtn.disabled = false;
-        submitBtn.innerText = 'Add to Outreach Sheet';
+        submitBtn.innerText = 'Add Creator';
       }
     }
 
@@ -1369,6 +1392,8 @@
       document.getElementById('dealCreatorHandle').innerText = '@' + creator.instaHandle;
       document.getElementById('dealFixedRate').value = creator.fixedRatePerReel || '';
       document.getElementById('dealUpiId').value = creator.upiId || '';
+      document.getElementById('dealContractAmount').value = creator.contractAmount ?? '';
+      document.getElementById('dealChannelLink').value = creator.channelLink || '';
       document.getElementById('dealNotes').value = creator.notes || '';
       document.getElementById('creatorDealModal').classList.remove('hidden');
     }
@@ -1465,7 +1490,7 @@
       activeModalReel = reel;
 
       document.getElementById('qrModalHandle').innerText = '@' + reel.instaHandle;
-      document.getElementById('qrModalReachedTag').innerText = `Outreach Staff: ${reel.reachedOutBy ? reel.reachedOutBy.name : (reel.addedBy || 'Team')}`;
+      document.getElementById('qrModalReachedTag').innerText = `POC: ${reel.reachedOutBy ? reel.reachedOutBy.name : (reel.addedBy || 'Team')}`;
       document.getElementById('qrModalAmount').innerText = '₹ ' + Number(reel.amount).toLocaleString('en-IN');
       document.getElementById('qrModalViews').innerText = `Reel #${reel.reelNumber || 1} • ${Number(reel.viewsCount || 0).toLocaleString('en-IN')} views`;
 

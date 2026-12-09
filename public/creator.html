@@ -345,7 +345,7 @@
       document.getElementById('profileHandle').innerText = '@' + c.instaHandle;
       document.getElementById('profilePhone').innerText = `Phone: ${c.phone || 'N/A'}`;
       document.getElementById('profileDealRate').innerText = `₹ ${Number(c.fixedRatePerReel || 0).toLocaleString('en-IN')}`;
-      document.getElementById('profileReachedBy').innerText = `Outreach Contact: ${c.reachedOutBy ? c.reachedOutBy.name : 'Agency'}`;
+      document.getElementById('profileReachedBy').innerText = `POC: ${c.reachedOutBy ? c.reachedOutBy.name : 'Agency'}`;
 
       document.getElementById('statMyTotalReels').innerText = s.totalReels;
       document.getElementById('statMyPendingAmount').innerText = '₹ ' + Number(s.pendingAmount).toLocaleString('en-IN');

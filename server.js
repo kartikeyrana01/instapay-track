@@ -310,10 +310,10 @@ app.get('/api/creators', (req, res) => {
   res.json({ success: true, count: creators.length, data: creators });
 });
 
-// Fast Add Creator: Only Insta Handle + Phone Number!
+// Add Creator: handle, phone, channel link, per video payout. The adder becomes the fixed POC.
 app.post('/api/creators', (req, res) => {
   try {
-    const { instaHandle, phone } = req.body;
+    const { instaHandle, phone, channelLink, perVideoPayout } = req.body;
 
     if (!instaHandle || !instaHandle.trim()) {
       return res.status(400).json({ success: false, message: 'Instagram Handle is required.' });
@@ -321,6 +321,16 @@ app.post('/api/creators', (req, res) => {
 
     if (!phone || !phone.trim()) {
       return res.status(400).json({ success: false, message: 'Mobile number is required.' });
+    }
+
+    const cleanChannelLink = (channelLink || '').trim();
+    if (!/^https?:\/\/\S+\.\S+/i.test(cleanChannelLink)) {
+      return res.status(400).json({ success: false, message: 'A valid channel link (starting with https://) is required.' });
+    }
+
+    const payout = parseFloat(perVideoPayout);
+    if (!(payout > 0)) {
+      return res.status(400).json({ success: false, message: 'Per video payout must be more than 0.' });
     }
 
     const cleanHandle = instaHandle.trim().replace(/^@+/, '').toLowerCase();
@@ -332,7 +342,7 @@ app.post('/api/creators', (req, res) => {
       const reachedPerson = existing.reachedOutBy ? `${existing.reachedOutBy.name} (${existing.reachedOutBy.email})` : 'someone in team';
       return res.status(400).json({
         success: false,
-        message: `Creator @${cleanHandle} is already in the sheet! Reached out by: ${reachedPerson}. Duplicates are not allowed.`
+        message: `Creator @${cleanHandle} is already in the sheet! POC: ${reachedPerson}. Duplicates are not allowed.`
       });
     }
 
@@ -348,7 +358,9 @@ app.post('/api/creators', (req, res) => {
       instaHandle: cleanHandle,
       phone: phone.trim(),
       reachedOutBy: reachedByObj, // Automatically stamps logged in team member!
-      fixedRatePerReel: 0,
+      channelLink: cleanChannelLink,
+      fixedRatePerReel: payout, // per video payout
+      contractAmount: null,     // filled in later
       upiId: '',
       qrCodeUrl: null,
       notes: '',
@@ -360,7 +372,7 @@ app.post('/api/creators', (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: `Creator @${cleanHandle} added to sheet by ${reachedByObj.name}!`,
+      message: `Creator @${cleanHandle} added. POC: ${reachedByObj.name}`,
       data: newCreator
     });
   } catch (err) {
@@ -369,31 +381,10 @@ app.post('/api/creators', (req, res) => {
   }
 });
 
-// Update who reached out (Claim / Re-assign)
-app.patch('/api/creators/:id/reachout', (req, res) => {
-  const { id } = req.params;
-  const db = getDB();
-  const me = teamUser(req, db);
-  const creator = db.creators.find(c => c.id === id);
-
-  if (!creator) {
-    return res.status(404).json({ success: false, message: 'Creator not found.' });
-  }
-
-  creator.reachedOutBy = {
-    email: me.email,
-    name: me.name,
-    date: new Date().toISOString()
-  };
-
-  saveDB(db);
-  res.json({ success: true, message: `Marked as reached out by ${creator.reachedOutBy.name}!`, data: creator });
-});
-
 // Update Deal Info (Fixed rate, UPI, QR, Phone)
 app.patch('/api/creators/:id/deal', upload.single('qrImage'), (req, res) => {
   const { id } = req.params;
-  const { fixedRatePerReel, upiId, phone, notes } = req.body;
+  const { fixedRatePerReel, upiId, phone, notes, channelLink, contractAmount } = req.body;
 
   const db = getDB();
   const creator = db.creators.find(c => c.id === id);
@@ -404,6 +395,8 @@ app.patch('/api/creators/:id/deal', upload.single('qrImage'), (req, res) => {
 
   if (fixedRatePerReel !== undefined) creator.fixedRatePerReel = parseFloat(fixedRatePerReel) || 0;
   if (upiId !== undefined) creator.upiId = upiId.trim();
+  if (channelLink !== undefined && channelLink.trim()) creator.channelLink = channelLink.trim();
+  if (contractAmount !== undefined) creator.contractAmount = contractAmount === '' ? null : (parseFloat(contractAmount) || 0);
   if (phone !== undefined) creator.phone = phone.trim();
   if (notes !== undefined) creator.notes = notes.trim();
 
@@ -659,7 +652,10 @@ app.get('/api/export/csv', (req, res) => {
     'Reel ID',
     'Instagram Handle',
     'Contact Phone',
-    'Reached Out By',
+    'POC',
+    'Channel Link',
+    'Per Video Payout (INR)',
+    'Contract Amount (INR)',
     'Reel Number',
     'Reel URL',
     'Views',
@@ -690,6 +686,9 @@ app.get('/api/export/csv', (req, res) => {
       '@' + (creator.instaHandle || r.instaHandle),
       creator.phone || '',
       reachedBy,
+      creator.channelLink || '',
+      creator.fixedRatePerReel || '',
+      creator.contractAmount || '',
       r.reelNumber || 1,
       r.reelUrl,
       r.viewsCount,
