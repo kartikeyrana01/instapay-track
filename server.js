@@ -78,6 +78,26 @@ function nameFromEmail(email) {
     .join(' ');
 }
 
+// Bank details for payouts. Empty fields are allowed (fill in later); filled ones are checked.
+function readBankDetails(body, current = {}) {
+  // Form field -> stored field. A field that is not sent keeps its current value.
+  const fields = { bankAccountName: 'accountName', bankAccountNumber: 'accountNumber', bankIfsc: 'ifsc', bankName: 'bankName' };
+  const bank = {};
+  for (const [formKey, key] of Object.entries(fields)) {
+    bank[key] = body[formKey] !== undefined ? String(body[formKey]).trim() : (current[key] || '');
+  }
+  bank.accountNumber = bank.accountNumber.replace(/\s+/g, '');
+  bank.ifsc = bank.ifsc.toUpperCase();
+
+  if (bank.accountNumber && !/^\d{9,18}$/.test(bank.accountNumber)) {
+    return { error: 'Bank account number should be 9 to 18 digits.' };
+  }
+  if (bank.ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(bank.ifsc)) {
+    return { error: 'IFSC code looks wrong. It should look like SBIN0001234.' };
+  }
+  return { bank };
+}
+
 function getManagerEmail(db) {
   return ((db.config && db.config.managerEmail) || '').trim().toLowerCase();
 }
@@ -331,7 +351,7 @@ app.post('/api/creators', ah(async (req, res) => {
 // Update Deal Info (Fixed rate, UPI, QR, Phone)
 app.patch('/api/creators/:id/deal', upload.single('qrImage'), ah(async (req, res) => {
   const { id } = req.params;
-  const { fixedRatePerReel, upiId, phone, notes, channelLink, contractAmount } = req.body;
+  const { fixedRatePerReel, upiId, phone, notes, channelLink, contractAmount, contractVideos, contractNotes } = req.body;
 
   const db = await store.loadAll();
   const creator = db.creators.find(c => c.id === id);
@@ -342,8 +362,19 @@ app.patch('/api/creators/:id/deal', upload.single('qrImage'), ah(async (req, res
 
   if (fixedRatePerReel !== undefined) creator.fixedRatePerReel = parseFloat(fixedRatePerReel) || 0;
   if (upiId !== undefined) creator.upiId = upiId.trim();
+  const bankResult = readBankDetails(req.body, creator.bank || {});
+  if (bankResult.error) return res.status(400).json({ success: false, message: bankResult.error });
+  creator.bank = bankResult.bank;
   if (channelLink !== undefined && channelLink.trim()) creator.channelLink = channelLink.trim();
+  // Contract: total amount, number of videos and terms. Who gave it and when is recorded.
+  const before = JSON.stringify([creator.contractAmount ?? null, creator.contractVideos ?? null, creator.contractNotes || '']);
   if (contractAmount !== undefined) creator.contractAmount = contractAmount === '' ? null : (parseFloat(contractAmount) || 0);
+  if (contractVideos !== undefined) creator.contractVideos = contractVideos === '' ? null : (parseInt(contractVideos, 10) || 0);
+  if (contractNotes !== undefined) creator.contractNotes = String(contractNotes).trim();
+  if (JSON.stringify([creator.contractAmount ?? null, creator.contractVideos ?? null, creator.contractNotes || '']) !== before) {
+    creator.contractSetBy = teamUser(req, db).name;
+    creator.contractSetAt = new Date().toISOString();
+  }
   if (phone !== undefined) creator.phone = phone.trim();
   if (notes !== undefined) creator.notes = notes.trim();
 
@@ -384,6 +415,11 @@ app.get('/api/reels', ah(async (req, res) => {
       phone: creator.phone || '',
       reachedOutBy: creator.reachedOutBy || { name: reel.addedBy || 'Outreach' },
       creatorUpi: creator.upiId || '',
+      creatorBank: creator.bank || null,
+      creatorPendingAmount: db.reels
+        .filter(r => r.creatorId === reel.creatorId && r.status === 'pending')
+        .reduce((sum, r) => sum + (Number(r.amount) || 0), 0),
+      creatorPendingCount: db.reels.filter(r => r.creatorId === reel.creatorId && r.status === 'pending').length,
       creatorQrCodeUrl: creator.qrCodeUrl || null,
       fixedRatePerReel: creator.fixedRatePerReel || 0
     };
@@ -567,6 +603,84 @@ app.patch('/api/reels/:id/status', ah(async (req, res) => {
   });
 }));
 
+// Pay ALL pending reels of one creator in one go (Manager only)
+app.patch('/api/creators/:id/pay-all', ah(async (req, res) => {
+  const { transactionRef } = req.body;
+  const db = await store.loadAll();
+  const me = teamUser(req, db);
+  if (!me.isManager) {
+    return res.status(403).json({ success: false, message: 'Only the Manager can mark payments as paid.' });
+  }
+
+  const creator = db.creators.find(c => c.id === req.params.id);
+  if (!creator) return res.status(404).json({ success: false, message: 'Creator not found.' });
+
+  const pending = db.reels.filter(r => r.creatorId === creator.id && r.status === 'pending');
+  if (!pending.length) return res.status(400).json({ success: false, message: 'No pending reels for this creator.' });
+
+  const paidAt = new Date().toISOString();
+  for (const reel of pending) {
+    reel.status = 'paid';
+    reel.paidAt = paidAt;
+    reel.paidBy = `${me.name} (Manager)`;
+    reel.transactionRef = transactionRef ? String(transactionRef).trim() : '';
+    await store.saveReel(reel);
+  }
+
+  const total = pending.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+  res.json({
+    success: true,
+    message: `Paid ${pending.length} reels for @${creator.instaHandle} (₹${total.toLocaleString('en-IN')} total).`,
+    paidCount: pending.length,
+    total
+  });
+}));
+
+// Team performance: creators reached and reels per POC.
+// A team member sees only their own numbers; the Manager sees everyone.
+app.get('/api/team-stats', ah(async (req, res) => {
+  const db = await store.loadAll();
+  const me = teamUser(req, db);
+
+  // Everyone who can log in, plus anyone who is POC on a creator
+  const members = new Map();
+  const addMember = (email, name) => {
+    if (!email) return;
+    const key = email.toLowerCase();
+    if (!members.has(key)) members.set(key, { email: key, name: name || nameFromEmail(key) });
+  };
+  auth.getLogins().users.forEach(u => addMember(u.email, u.name));
+  db.creators.forEach(c => c.reachedOutBy && addMember(c.reachedOutBy.email, c.reachedOutBy.name));
+
+  const managerEmail = getManagerEmail(db);
+  let rows = [...members.values()].map(m => {
+    const creators = db.creators.filter(c => c.reachedOutBy && (c.reachedOutBy.email || '').toLowerCase() === m.email);
+    const ids = new Set(creators.map(c => c.id));
+    const reels = db.reels.filter(r => ids.has(r.creatorId));
+    const sum = (list) => list.reduce((t, r) => t + (Number(r.amount) || 0), 0);
+    const pending = reels.filter(r => r.status === 'pending');
+    const paid = reels.filter(r => r.status === 'paid');
+    return {
+      email: m.email,
+      name: m.name,
+      role: m.email === managerEmail ? 'manager' : 'outreach',
+      creatorsReached: creators.length,
+      creatorsWithReels: creators.filter(c => reels.some(r => r.creatorId === c.id)).length,
+      totalReels: reels.length,
+      pendingReels: pending.length,
+      pendingAmount: sum(pending),
+      paidReels: paid.length,
+      paidAmount: sum(paid),
+      contractTotal: creators.reduce((t, c) => t + (Number(c.contractAmount) || 0), 0)
+    };
+  });
+
+  if (!me.isManager) rows = rows.filter(r => r.email === me.email);
+  rows.sort((a, b) => b.creatorsReached - a.creatorsReached || b.totalReels - a.totalReels);
+
+  res.json({ success: true, isManager: me.isManager, data: rows });
+}));
+
 // Delete reel
 app.delete('/api/reels/:id', ah(async (req, res) => {
   const { id } = req.params;
@@ -602,6 +716,10 @@ app.get('/api/export/csv', ah(async (req, res) => {
     'Amount (INR)',
     'Status',
     'UPI ID',
+    'Bank Account Name',
+    'Bank Account Number',
+    'IFSC',
+    'Bank Name',
     'Paid At',
     'Paid By',
     'Transaction Ref/UTR',
@@ -635,6 +753,10 @@ app.get('/api/export/csv', ah(async (req, res) => {
       r.amount,
       r.status.toUpperCase(),
       r.upiId || creator.upiId || 'N/A',
+      (creator.bank && creator.bank.accountName) || '',
+      (creator.bank && creator.bank.accountNumber) || '',
+      (creator.bank && creator.bank.ifsc) || '',
+      (creator.bank && creator.bank.bankName) || '',
       r.paidAt ? new Date(r.paidAt).toLocaleString('en-IN') : 'N/A',
       r.paidBy || 'N/A',
       r.transactionRef || 'N/A',

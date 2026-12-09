@@ -181,6 +181,9 @@
           <i class="fa-solid fa-address-book text-indigo-600"></i> Creators Sheet & Reachout Team
           <span id="badgeCreatorsCount" class="ml-1 px-1.5 py-0.2 bg-slate-500 text-white rounded-full text-[10px]">0</span>
         </button>
+        <button onclick="switchView('team')" id="viewTabTeam" class="px-5 py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-chart-simple text-emerald-600"></i> <span id="viewTabTeamLabel">My Performance</span>
+        </button>
       </div>
 
       <div class="text-xs text-slate-500 self-center">
@@ -310,7 +313,73 @@
 
     </section>
 
+    <!-- ============================================================== -->
+    <!-- VIEW 3: TEAM / MY PERFORMANCE -->
+    <!-- ============================================================== -->
+    <section id="teamViewSection" class="hidden space-y-4">
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs">
+        <h3 class="text-base font-bold text-slate-900" id="teamViewTitle">My Performance</h3>
+        <p class="text-xs text-slate-500" id="teamViewSub">Creators you reached and the reels they made</p>
+      </div>
+      <div id="teamStatsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
   </main>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: CREATOR DETAILS, CONTRACT & PAYMENTS -->
+  <!-- ============================================================== -->
+  <div id="creatorDetailModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-2xl max-h-[92vh] overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-start bg-slate-50">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-1.5"><i class="fa-brands fa-instagram text-pink-600"></i> <span id="cdHandle">@creator</span></h3>
+          <p class="text-xs text-slate-500" id="cdMeta"></p>
+        </div>
+        <button onclick="closeCreatorDetails()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto p-5 space-y-5">
+        <div id="cdCards" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+
+        <button id="cdPayAllBtn" onclick="payAllFromDetails()" class="hidden w-full py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition flex items-center justify-center gap-2"></button>
+
+        <form onsubmit="saveContract(event)" class="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/40 space-y-3">
+          <div>
+            <p class="text-sm font-bold text-slate-900 flex items-center gap-1.5"><i class="fa-solid fa-file-signature text-indigo-600"></i> Contract</p>
+            <p class="text-[11px] text-slate-500" id="cdContractInfo">No contract yet.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="cdContractAmount" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Total contract amount (₹)</label>
+              <input type="number" min="0" id="cdContractAmount" placeholder="e.g. 20000" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none">
+            </div>
+            <div>
+              <label for="cdContractVideos" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Number of videos</label>
+              <input type="number" min="0" id="cdContractVideos" placeholder="e.g. 10" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none">
+            </div>
+          </div>
+          <div>
+            <label for="cdContractNotes" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Contract terms</label>
+            <input type="text" id="cdContractNotes" placeholder="e.g. 10 shorts in 30 days, payment after every 2 videos" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none">
+          </div>
+          <button type="submit" class="w-full py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs">Save Contract</button>
+        </form>
+
+        <div id="cdBankBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1"><i class="fa-solid fa-building-columns"></i> Bank Details</p>
+          <div id="cdBankRows"></div>
+        </div>
+
+        <div>
+          <p class="text-sm font-bold text-slate-900 mb-1">Reels</p>
+          <div id="cdReels" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ============================================================== -->
   <!-- MODAL: FAST OUTREACH ENTRY (JUST INSTA HANDLE + MOBILE NUMBER) -->
@@ -569,6 +638,16 @@
           >
         </div>
 
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+          <p class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1"><i class="fa-solid fa-building-columns text-slate-500"></i> Bank Details (optional)</p>
+          <input type="text" name="bankAccountName" id="dealBankAccountName" placeholder="Account holder name" aria-label="Account holder name" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none">
+          <input type="text" name="bankAccountNumber" id="dealBankAccountNumber" inputmode="numeric" placeholder="Account number" aria-label="Account number" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" name="bankIfsc" id="dealBankIfsc" placeholder="IFSC (e.g. SBIN0001234)" aria-label="IFSC code" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none uppercase">
+            <input type="text" name="bankName" id="dealBankName" placeholder="Bank name" aria-label="Bank name" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none">
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Upload Creator QR Code Screenshot</label>
           <input 
@@ -752,6 +831,19 @@
           </p>
         </div>
 
+        <!-- Total due for this creator (all pending reels) -->
+        <div id="qrModalDueBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-left">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Total due for this creator</p>
+          <p class="text-lg font-black text-amber-700" id="qrModalDueAmount">₹ 0</p>
+          <p class="text-[11px] text-amber-700" id="qrModalDueText">0 pending reels</p>
+        </div>
+
+        <!-- Bank details -->
+        <div id="qrModalBankBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-left text-xs space-y-1">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1"><i class="fa-solid fa-building-columns"></i> Bank Transfer</p>
+          <div id="qrModalBankRows"></div>
+        </div>
+
         <div id="qrModalUpiBox" class="bg-slate-100 p-2.5 rounded-xl flex items-center justify-between text-xs">
           <span class="text-slate-600 font-medium truncate mr-2" id="qrModalUpiText">upi@id</span>
           <button onclick="copyUpi()" class="px-2.5 py-1 bg-white text-slate-800 font-bold rounded-lg border border-slate-200 shadow-2xs hover:bg-slate-50 transition shrink-0">
@@ -762,6 +854,9 @@
         <div class="pt-2 border-t border-slate-100 flex flex-col gap-2">
           <button id="qrModalPayBtn" onclick="triggerMarkAsPaidFromModal()" class="w-full py-2.5 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-check"></i> Mark as Paid (Payment Done)
+          </button>
+          <button id="qrModalPayAllBtn" onclick="payAllFromModal()" class="hidden w-full py-2.5 px-4 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-xl transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check-double"></i> <span id="qrModalPayAllText">Pay all pending</span>
           </button>
           <button onclick="closeQrModal()" class="w-full py-1.5 text-xs font-medium text-slate-500 hover:text-slate-700">Close</button>
         </div>
@@ -865,6 +960,7 @@
         ? '<span class="text-emerald-700 font-bold">👑 Manager (Finance)</span>' 
         : '<span class="text-slate-500">Outreach Team</span>';
       document.getElementById('setManagerBtn').classList.toggle('hidden', !isManager);
+      document.getElementById('viewTabTeamLabel').innerText = isManager ? 'Team Performance' : 'My Performance';
       document.getElementById('userAvatar').innerText = (currentUser.name || currentUser.email).charAt(0).toUpperCase();
       document.getElementById('fastModalUserTag').innerText = currentUser.name || currentUser.email;
       document.getElementById('activeUserLabel').innerHTML = isManager 
@@ -907,26 +1003,23 @@
     // View Switcher
     function switchView(view) {
       activeView = view;
-      const reelsSec = document.getElementById('reelsViewSection');
-      const creatorsSec = document.getElementById('creatorsViewSection');
-      const reelsTab = document.getElementById('viewTabReels');
-      const creatorsTab = document.getElementById('viewTabCreators');
-
-      if (view === 'reels') {
-        reelsSec.classList.remove('hidden');
-        creatorsSec.classList.add('hidden');
-        reelsTab.className = 'px-5 py-2 text-xs font-bold rounded-lg transition text-slate-900 bg-white shadow-xs flex items-center gap-2';
-        creatorsTab.className = 'px-5 py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-2';
-      } else {
-        reelsSec.classList.add('hidden');
-        creatorsSec.classList.remove('hidden');
-        creatorsTab.className = 'px-5 py-2 text-xs font-bold rounded-lg transition text-slate-900 bg-white shadow-xs flex items-center gap-2';
-        reelsTab.className = 'px-5 py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-2';
+      const views = {
+        reels: ['reelsViewSection', 'viewTabReels'],
+        creators: ['creatorsViewSection', 'viewTabCreators'],
+        team: ['teamViewSection', 'viewTabTeam']
+      };
+      for (const [name, [sectionId, tabId]] of Object.entries(views)) {
+        const active = name === view;
+        document.getElementById(sectionId).classList.toggle('hidden', !active);
+        document.getElementById(tabId).className = active
+          ? 'px-5 py-2 text-xs font-bold rounded-lg transition text-slate-900 bg-white shadow-xs flex items-center gap-2'
+          : 'px-5 py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-2';
       }
+      if (view === 'team') fetchTeamStats();
     }
 
     async function loadAllData() {
-      await Promise.all([fetchStats(), fetchCreators(), fetchReels()]);
+      await Promise.all([fetchStats(), fetchCreators(), fetchReels(), activeView === 'team' ? fetchTeamStats() : null]);
     }
 
     // ================= STATS =================
@@ -988,11 +1081,11 @@
             
             <!-- Creator Instagram -->
             <td class="py-3.5 px-4">
-              <a href="https://www.instagram.com/${c.instaHandle}/" target="_blank" class="font-extrabold text-slate-900 hover:text-pink-600 transition flex items-center gap-1.5 text-xs">
+              <button type="button" onclick="openCreatorDetails('${c.id}')" class="font-extrabold text-slate-900 hover:text-pink-600 transition flex items-center gap-1.5 text-xs text-left" title="Open creator details & contract">
                 <i class="fa-brands fa-instagram text-pink-600 text-sm"></i>
                 @${c.instaHandle}
-                <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-400"></i>
-              </a>
+                <i class="fa-solid fa-circle-info text-[10px] text-slate-400"></i>
+              </button>
               ${c.channelLink ? `
                 <a href="${c.channelLink}" target="_blank" rel="noopener" class="mt-1 text-[11px] font-semibold text-indigo-600 hover:underline flex items-center gap-1 truncate max-w-[180px]" title="${c.channelLink}">
                   <i class="fa-solid fa-link text-[9px]"></i> Channel
@@ -1036,7 +1129,7 @@
               <div class="flex items-center gap-1.5 text-xs">
                 <span class="font-bold text-slate-800">${c.totalReels} reels</span>
                 ${c.pendingReelsCount > 0 ? `
-                  <span class="px-1.5 py-0.2 bg-amber-100 text-amber-800 rounded font-semibold text-[10px]">${c.pendingReelsCount} pending</span>
+                  <span class="px-1.5 py-0.2 bg-amber-100 text-amber-800 rounded font-semibold text-[10px]">${c.pendingReelsCount} pending • ₹${Number(c.pendingAmount).toLocaleString('en-IN')} due</span>
                 ` : '<span class="text-[10px] text-slate-400">0 pending</span>'}
               </div>
             </td>
@@ -1052,6 +1145,9 @@
 
             <!-- Actions -->
             <td class="py-3.5 px-4 text-right space-x-1">
+              <button onclick="openCreatorDetails('${c.id}')" class="px-2 py-1 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 transition inline-flex items-center gap-1" title="Details, contract & payments">
+                <i class="fa-solid fa-file-contract text-[10px]"></i> Details
+              </button>
               <a href="/creator.html?handle=${c.instaHandle}" target="_blank" class="px-2 py-1 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition inline-flex items-center gap-1" title="Open / Share Creator Self-Dashboard">
                 <i class="fa-solid fa-mobile-screen text-[10px]"></i> Portal
               </a>
@@ -1394,6 +1490,11 @@
       document.getElementById('dealUpiId').value = creator.upiId || '';
       document.getElementById('dealContractAmount').value = creator.contractAmount ?? '';
       document.getElementById('dealChannelLink').value = creator.channelLink || '';
+      const bank = creator.bank || {};
+      document.getElementById('dealBankAccountName').value = bank.accountName || '';
+      document.getElementById('dealBankAccountNumber').value = bank.accountNumber || '';
+      document.getElementById('dealBankIfsc').value = bank.ifsc || '';
+      document.getElementById('dealBankName').value = bank.bankName || '';
       document.getElementById('dealNotes').value = creator.notes || '';
       document.getElementById('creatorDealModal').classList.remove('hidden');
     }
@@ -1418,6 +1519,8 @@
           showToast('Deal details & UPI saved successfully!', 'success');
           closeCreatorDealModal();
           loadAllData();
+        } else {
+          alert('❌ ' + json.message);
         }
       } catch (err) {
         console.error('Deal submit error:', err);
@@ -1483,6 +1586,203 @@
       }
     }
 
+    // ================= SHARED HELPERS =================
+    function formatINR(n) {
+      return '₹ ' + Number(n || 0).toLocaleString('en-IN');
+    }
+
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function copyText(text, label) {
+      navigator.clipboard.writeText(text).then(() => showToast(`${label} copied!`, 'success'));
+    }
+
+    // Bank details block with copy buttons (hidden when no details saved)
+    function renderBankRows(boxId, rowsId, bank) {
+      const box = document.getElementById(boxId);
+      const fields = [
+        ['Account Name', bank && bank.accountName],
+        ['Account No.', bank && bank.accountNumber],
+        ['IFSC', bank && bank.ifsc],
+        ['Bank', bank && bank.bankName]
+      ].filter(([, v]) => v);
+      if (!fields.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      document.getElementById(rowsId).innerHTML = fields.map(([label, v]) => `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500">${label}</span>
+          <span class="flex items-center gap-1.5 min-w-0">
+            <b class="font-mono text-slate-800 truncate">${escapeHtml(v)}</b>
+            <button type="button" onclick="copyText('${escapeHtml(v)}', '${label}')" class="text-slate-400 hover:text-slate-700 shrink-0" title="Copy ${label}"><i class="fa-regular fa-copy"></i></button>
+          </span>
+        </div>`).join('');
+    }
+
+    // Manager: mark every pending reel of a creator as paid in one go
+    async function payAllPending(creatorId, count, amount) {
+      if (currentUser.role !== 'manager') return alertNotManager();
+      const ref = prompt(`Mark all ${count} pending reels as PAID (${formatINR(amount)})?\n\nUTR / transaction reference (optional):`, '');
+      if (ref === null) return false;
+      const res = await fetch(`/api/creators/${creatorId}/pay-all`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transactionRef: ref })
+      });
+      const json = await res.json();
+      if (!json.success) { alert('❌ ' + json.message); return false; }
+      showToast('✅ ' + json.message, 'success');
+      await loadAllData();
+      return true;
+    }
+
+    async function payAllFromModal() {
+      if (!activeModalReel) return;
+      const r = activeModalReel;
+      if (await payAllPending(r.creatorId, r.creatorPendingCount, r.creatorPendingAmount)) closeQrModal();
+    }
+
+    // ================= CREATOR DETAILS + CONTRACT =================
+    let activeDetailCreatorId = null;
+
+    async function openCreatorDetails(creatorId) {
+      activeDetailCreatorId = creatorId;
+      document.getElementById('creatorDetailModal').classList.remove('hidden');
+      await renderCreatorDetails();
+    }
+
+    function closeCreatorDetails() {
+      document.getElementById('creatorDetailModal').classList.add('hidden');
+      activeDetailCreatorId = null;
+    }
+
+    async function renderCreatorDetails() {
+      const c = allCreators.find(x => x.id === activeDetailCreatorId);
+      if (!c) return closeCreatorDetails();
+      const res = await fetch(`/api/reels?status=all&creatorId=${encodeURIComponent(c.id)}`);
+      const json = await res.json();
+      const reels = (json.data || []).sort((a, b) => (a.reelNumber || 0) - (b.reelNumber || 0));
+
+      const paid = Number(c.paidAmount || 0);
+      const pending = Number(c.pendingAmount || 0);
+      const contract = c.contractAmount ? Number(c.contractAmount) : null;
+      const contractVideos = c.contractVideos ? Number(c.contractVideos) : null;
+      const isManager = currentUser.role === 'manager';
+
+      document.getElementById('cdHandle').innerText = '@' + c.instaHandle;
+      document.getElementById('cdMeta').innerHTML = `POC: <b>${escapeHtml(c.reachedOutBy ? c.reachedOutBy.name : '-')}</b>` +
+        (c.channelLink ? ` • <a href="${escapeHtml(c.channelLink)}" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">Channel</a>` : '') +
+        ` • <a href="https://www.instagram.com/${escapeHtml(c.instaHandle)}/" target="_blank" rel="noopener" class="text-pink-600 hover:underline">Instagram</a>`;
+
+      // Money summary
+      const card = (label, value, sub, tone) => `
+        <div class="p-3 rounded-xl border ${tone}">
+          <p class="text-[10px] font-bold uppercase tracking-wider opacity-80">${label}</p>
+          <p class="text-lg font-black">${value}</p>
+          ${sub ? `<p class="text-[10px] opacity-80">${sub}</p>` : ''}
+        </div>`;
+      const cards = [
+        card('To pay now', formatINR(pending), `${c.pendingReelsCount} pending reel${c.pendingReelsCount === 1 ? '' : 's'}`, 'bg-amber-50 border-amber-200 text-amber-800'),
+        card('Paid so far', formatINR(paid), `${c.paidReelsCount} paid reel${c.paidReelsCount === 1 ? '' : 's'}`, 'bg-emerald-50 border-emerald-200 text-emerald-800'),
+        card('Per video', formatINR(c.fixedRatePerReel), `${c.totalReels} video${c.totalReels === 1 ? '' : 's'} done${contractVideos ? ` of ${contractVideos}` : ''}`, 'bg-slate-50 border-slate-200 text-slate-800')
+      ];
+      if (contract !== null) {
+        const balance = Math.max(contract - paid, 0);
+        cards.push(card('Contract total', formatINR(contract), c.contractSetBy ? `by ${escapeHtml(c.contractSetBy)}` : '', 'bg-indigo-50 border-indigo-200 text-indigo-800'));
+        cards.push(card('Contract left to pay', formatINR(balance), contractVideos ? `${Math.max(contractVideos - c.totalReels, 0)} videos left` : 'contract total − paid so far', 'bg-pink-50 border-pink-200 text-pink-800'));
+      } else {
+        cards.push(card('Contract', 'Not set', 'Give a contract below', 'bg-slate-50 border-slate-200 text-slate-500'));
+      }
+      document.getElementById('cdCards').innerHTML = cards.join('');
+
+      // Pay all (manager)
+      const payAll = document.getElementById('cdPayAllBtn');
+      payAll.classList.toggle('hidden', !(isManager && c.pendingReelsCount > 0));
+      payAll.innerHTML = `<i class="fa-solid fa-check-double"></i> Pay all pending (${formatINR(pending)})`;
+
+      // Contract form
+      document.getElementById('cdContractAmount').value = contract ?? '';
+      document.getElementById('cdContractVideos').value = contractVideos ?? '';
+      document.getElementById('cdContractNotes').value = c.contractNotes || '';
+      document.getElementById('cdContractInfo').innerText = c.contractSetAt
+        ? `Last updated by ${c.contractSetBy || 'team'} on ${new Date(c.contractSetAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`
+        : 'No contract yet.';
+
+      renderBankRows('cdBankBox', 'cdBankRows', c.bank);
+
+      // Reels list
+      document.getElementById('cdReels').innerHTML = reels.length ? reels.map(r => `
+        <div class="flex items-center justify-between gap-2 py-2 text-xs">
+          <div class="min-w-0">
+            <b>Reel #${r.reelNumber || 1}</b>
+            ${r.reelUrl ? `<a href="${escapeHtml(r.reelUrl)}" target="_blank" rel="noopener" class="text-indigo-600 hover:underline ml-1">View</a>` : ''}
+            <span class="text-slate-400 ml-1">${Number(r.viewsCount || 0).toLocaleString('en-IN')} views</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <b>${formatINR(r.amount)}</b>
+            ${r.status === 'paid'
+              ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">PAID</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">PENDING</span>`}
+          </div>
+        </div>`).join('') : '<p class="text-xs text-slate-400 py-3 text-center">No reels yet. The creator adds reel links from the Creator Portal.</p>';
+    }
+
+    async function saveContract(e) {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append('contractAmount', document.getElementById('cdContractAmount').value);
+      fd.append('contractVideos', document.getElementById('cdContractVideos').value);
+      fd.append('contractNotes', document.getElementById('cdContractNotes').value);
+      const res = await fetch(`/api/creators/${activeDetailCreatorId}/deal`, { method: 'PATCH', body: fd });
+      const json = await res.json();
+      if (!json.success) return alert('❌ ' + json.message);
+      showToast('Contract saved!', 'success');
+      await loadAllData();
+      await renderCreatorDetails();
+    }
+
+    async function payAllFromDetails() {
+      const c = allCreators.find(x => x.id === activeDetailCreatorId);
+      if (c && await payAllPending(c.id, c.pendingReelsCount, c.pendingAmount)) await renderCreatorDetails();
+    }
+
+    // ================= TEAM PERFORMANCE =================
+    async function fetchTeamStats() {
+      try {
+        const res = await fetch('/api/team-stats');
+        const json = await res.json();
+        if (!json.success) return;
+        document.getElementById('teamViewTitle').innerText = json.isManager ? 'Team Performance' : 'My Performance';
+        document.getElementById('teamViewSub').innerText = json.isManager
+          ? 'Creators reached and reels made by each team member'
+          : 'Creators you reached and the reels they made';
+        const rows = json.data || [];
+        document.getElementById('teamStatsGrid').innerHTML = rows.length ? rows.map(m => `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div class="flex items-center gap-2">
+              <div class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-sm">${escapeHtml((m.name || m.email).charAt(0).toUpperCase())}</div>
+              <div class="min-w-0">
+                <p class="font-bold text-slate-900 text-sm truncate">${escapeHtml(m.name)} ${m.role === 'manager' ? '<span class="text-[10px] text-emerald-700">👑 Manager</span>' : ''}</p>
+                <p class="text-[11px] text-slate-400 truncate">${escapeHtml(m.email)}</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="p-2 rounded-xl bg-indigo-50"><p class="text-2xl font-black text-indigo-700">${m.creatorsReached}</p><p class="text-[10px] font-semibold text-indigo-700 uppercase">Creators reached</p></div>
+              <div class="p-2 rounded-xl bg-pink-50"><p class="text-2xl font-black text-pink-700">${m.totalReels}</p><p class="text-[10px] font-semibold text-pink-700 uppercase">Reels made</p></div>
+            </div>
+            <div class="text-xs text-slate-600 space-y-1">
+              <div class="flex justify-between"><span>Creators with reels</span><b>${m.creatorsWithReels}</b></div>
+              <div class="flex justify-between"><span>Pending payout</span><b class="text-amber-700">${formatINR(m.pendingAmount)} (${m.pendingReels})</b></div>
+              <div class="flex justify-between"><span>Paid out</span><b class="text-emerald-700">${formatINR(m.paidAmount)} (${m.paidReels})</b></div>
+              <div class="flex justify-between"><span>Contracts total</span><b>${formatINR(m.contractTotal)}</b></div>
+            </div>
+          </div>`).join('') : '<p class="text-sm text-slate-400">No team members yet.</p>';
+      } catch (e) {
+        console.error('Team stats error:', e);
+      }
+    }
+
     // ================= SCAN QR & MANAGER PAY =================
     function openQrModalForReel(reelId) {
       const reel = currentReels.find(r => r.id === reelId);
@@ -1541,6 +1841,21 @@
           correctLevel : QRCode.CorrectLevel.M
         });
       }
+
+      // Total due across all pending reels of this creator
+      const dueBox = document.getElementById('qrModalDueBox');
+      const payAllBtn = document.getElementById('qrModalPayAllBtn');
+      if (reel.creatorPendingCount > 0) {
+        dueBox.classList.remove('hidden');
+        document.getElementById('qrModalDueAmount').innerText = formatINR(reel.creatorPendingAmount);
+        document.getElementById('qrModalDueText').innerText = `${reel.creatorPendingCount} pending reel${reel.creatorPendingCount > 1 ? 's' : ''}`;
+      } else {
+        dueBox.classList.add('hidden');
+      }
+      payAllBtn.classList.toggle('hidden', !(isManager && reel.creatorPendingCount > 1));
+      document.getElementById('qrModalPayAllText').innerText = `Pay all ${reel.creatorPendingCount} pending (${formatINR(reel.creatorPendingAmount)})`;
+
+      renderBankRows('qrModalBankBox', 'qrModalBankRows', reel.creatorBank);
 
       if (effectiveUpi) {
         upiBox.classList.remove('hidden');
